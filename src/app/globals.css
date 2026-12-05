@@ -194,3 +194,13 @@ code { font-size: 12.5px; background: var(--accent-soft); padding: 1px 5px; bord
 .public-feedback-page>header span { font-size:10px;letter-spacing:.14em;color:#bcced8; }
 .public-feedback-body { padding:30px; }
 @media(max-width:600px){.public-feedback-page {margin:0;border-radius:0;border:0}.public-feedback-body {padding:22px}.public-feedback-page>header {padding:24px 22px}.public-feedback-page>header span {font-size:8px}}
+
+/* Public QR feedback page: always light, even when the phone is in dark mode, with strong navy headings. */
+.public-feedback-page { color-scheme: light; --bg:#f2f5f9; --surface:#ffffff; --fg:#0f1d2e; --muted:#526070; --line:#dbe3ec; --accent:#074b7b; --accent-soft:#e3f1fa; --ok:#1f8a4c; --ok-soft:#e3f4ea; --warn:#b26a00; --warn-soft:#fdf0dc; --err:#c0392b; color:#0f1d2e; }
+.public-feedback-page input, .public-feedback-page select, .public-feedback-page textarea { background:#ffffff; color:#0f1d2e; border:1px solid #cbd5e1; border-radius:9px; padding:11px 12px; font:inherit; }
+.public-feedback-body .k { color:#0369a1; font-weight:700; letter-spacing:.1em; font-size:12px; }
+.public-feedback-body h1 { color:#0b1220; font-weight:700; font-size:30px; line-height:1.15; margin-top:6px; }
+.public-feedback-body .sub { color:#334155; font-size:15px; line-height:1.5; }
+.public-feedback-body label { color:#334155; font-weight:600; }
+.public-feedback-body .hint { color:#526070; }
+@media (prefers-color-scheme: dark) { body:has(.public-feedback-page) { background:#f2f5f9; } }
