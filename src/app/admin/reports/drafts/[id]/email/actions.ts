@@ -7,6 +7,7 @@ import {sendFirstReportWelcome} from "@/lib/report-email";
 import {revalidatePath} from "next/cache";
 import {Resend} from "resend";
 import {welcomeReportEmailHtml,welcomeReportEmailText} from "@/lib/report-email";
+import {serviceEmailSubject} from "@/lib/service-email";
 import {clientUrl} from "@/lib/client-origin";
 import {assertClientDomainReady} from "@/lib/client-domain";
 export async function sendTestEmail(_: {error?:string;message?:string},form:FormData):Promise<{error?:string;message?:string}>{
@@ -18,10 +19,11 @@ export async function sendTestEmail(_: {error?:string;message?:string},form:Form
   const db=supabaseAdmin();const {data:client}=await db.from("clients").select("name").eq("id",draft.clientId).single();
   const {data:contacts}=await db.from("client_users").select("email,name").eq("client_id",draft.clientId).order("created_at").limit(1);
   const contact=contacts?.[0];if(!client||!contact)return {error:"Client or contact not found."};
+  const {data:next}=await db.from("visits").select("starts_at").eq("client_id",draft.clientId).eq("status","scheduled").gt("starts_at",new Date().toISOString()).order("starts_at").limit(1).maybeSingle();
   if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM)return {error:"Email delivery is not configured."};
   try{
-    const content={firstName:(contact.name||"there").split(" ")[0],company:client.name,title:draft.title,date:draft.date,email:contact.email,portalUrl:clientUrl("/login"),preview:true};
-    const {error}=await new Resend(process.env.RESEND_API_KEY).emails.send({from:process.env.EMAIL_FROM,to:[email],replyTo:"bruno@polarisproclean.com",subject:`[TEST - NOT SENT TO CLIENT] Your first service is complete | ${client.name}`,html:welcomeReportEmailHtml(content),text:welcomeReportEmailText(content)});
+    const content={firstName:(contact.name||"there").split(" ")[0],company:client.name,title:draft.title,date:draft.date,email:contact.email,portalUrl:clientUrl("/login"),nextVisit:next?.starts_at??null,preview:true};
+    const {error}=await new Resend(process.env.RESEND_API_KEY).emails.send({from:process.env.EMAIL_FROM,to:[email],replyTo:"bruno@polarisproclean.com",subject:`[TEST - NOT SENT TO CLIENT] ${serviceEmailSubject()}`,html:welcomeReportEmailHtml(content),text:welcomeReportEmailText(content)});
     if(error)return {error:"The test email could not be delivered. Check the email provider configuration."};
     return {message:`Test email sent to ${email}. The report is still private; the client has not been emailed or invited.`};
   }catch{return {error:"The email provider could not be reached. No client email or invitation was sent."};}
