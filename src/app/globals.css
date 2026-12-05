@@ -188,3 +188,9 @@ code { font-size: 12.5px; background: var(--accent-soft); padding: 1px 5px; bord
 .report-lightbox p { max-width:800px; font-size:13px; text-align:center; }
 @media(max-width:680px) { .report-brand,.report-hero-body,.report-section,.report-footer { padding:24px; } .report-intro { padding:24px; gap:16px; } .report-hero-body h1,.service-report .report-hero h1 { font-size:33px; } .report-scope-grid { grid-template-columns:1fr; } .report-photo-grid { gap:12px; } .report-photo-grid figcaption { padding:10px; font-size:11px; } .report-brand>span { display:none; } }
 @media print { .report-toolbar,.report-lightbox { display:none!important; } .service-report { box-shadow:none; border:0; } .report-scope-card,.report-photo-grid figure,.report-products>div { break-inside:avoid; } .report-photo-grid img { max-height:400px; } }
+.public-feedback-page { max-width:800px;margin:30px auto;border:1px solid #dce5eb;border-radius:18px;overflow:hidden;background:#f8fafb; }
+.public-feedback-page>header { background:#0b1e2e;padding:28px 32px;border-bottom:3px solid #caa44c;display:flex;align-items:center;justify-content:space-between;gap:20px; }
+.public-feedback-page>header img { width:220px;max-width:60%;height:auto; }
+.public-feedback-page>header span { font-size:10px;letter-spacing:.14em;color:#bcced8; }
+.public-feedback-body { padding:30px; }
+@media(max-width:600px){.public-feedback-page {margin:0;border-radius:0;border:0}.public-feedback-body {padding:22px}.public-feedback-page>header {padding:24px 22px}.public-feedback-page>header span {font-size:8px}}

@@ -6,8 +6,9 @@ import {publishReviewedReport} from "@/lib/publish-report";
 import {sendFirstReportWelcome} from "@/lib/report-email";
 import {revalidatePath} from "next/cache";
 import {Resend} from "resend";
-import {welcomeReportEmailHtml} from "@/lib/report-email";
-import {siteUrl} from "@/lib/config";
+import {welcomeReportEmailHtml,welcomeReportEmailText} from "@/lib/report-email";
+import {clientUrl} from "@/lib/client-origin";
+import {assertClientDomainReady} from "@/lib/client-domain";
 export async function sendTestEmail(_: {error?:string;message?:string},form:FormData):Promise<{error?:string;message?:string}>{
   if(!(await isAdmin()))return {error:"Sign in again."};
   const id=String(form.get("reportId")??""),email=String(form.get("testEmail")??"").trim().toLowerCase();
@@ -18,7 +19,8 @@ export async function sendTestEmail(_: {error?:string;message?:string},form:Form
   const contact=contacts?.[0];if(!client||!contact)return {error:"Client or contact not found."};
   if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM)return {error:"Email delivery is not configured."};
   try{
-    const {error}=await new Resend(process.env.RESEND_API_KEY).emails.send({from:process.env.EMAIL_FROM,to:[email],subject:`[TEST - NOT SENT TO CLIENT] Your first cleaning is complete | ${client.name}`,html:welcomeReportEmailHtml({firstName:(contact.name||"there").split(" ")[0],company:client.name,title:draft.title,date:draft.date,email:contact.email,portalUrl:`${siteUrl}/admin/reports/drafts/${id}`,preview:true})});
+    const content={firstName:(contact.name||"there").split(" ")[0],company:client.name,title:draft.title,date:draft.date,email:contact.email,portalUrl:clientUrl("/login"),preview:true};
+    const {error}=await new Resend(process.env.RESEND_API_KEY).emails.send({from:process.env.EMAIL_FROM,to:[email],replyTo:"bruno@polarisproclean.com",subject:`[TEST - NOT SENT TO CLIENT] Your first service is complete | ${client.name}`,html:welcomeReportEmailHtml(content),text:welcomeReportEmailText(content)});
     if(error)return {error:"The test email could not be delivered. Check the email provider configuration."};
     return {message:`Test email sent to ${email}. The report is still private; the client has not been emailed or invited.`};
   }catch{return {error:"The email provider could not be reached. No client email or invitation was sent."};}
@@ -32,6 +34,6 @@ export async function approveAndSend(_: {error?:string;message?:string},form:For
   const {data:contact}=await supabaseAdmin().from("client_users").select("client_id,email").eq("id",contactId).single();
   if(!contact||contact.client_id!==draft.clientId)return {error:"Recipient does not belong to this client."};
   if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM)return {error:"Email delivery is not configured. Nothing has been released."};
-  try{await publishReviewedReport(id);const result=await sendFirstReportWelcome(id,contactId);revalidatePath("/admin");revalidatePath("/portal","layout");return {message:result.sent?`Report released and welcome email sent to ${contact.email}.`:"Report available. This welcome email was already sent; no duplicate was sent."};}
+  try{await assertClientDomainReady();await publishReviewedReport(id);const result=await sendFirstReportWelcome(id,contactId);revalidatePath("/admin");revalidatePath("/portal","layout");return {message:result.sent?`Report released and welcome email sent to ${contact.email}.`:"Report available. This welcome email was already sent; no duplicate was sent."};}
   catch(e){return {error:(e as Error).message||"Could not complete release. Review the report status before retrying."};}
 }
