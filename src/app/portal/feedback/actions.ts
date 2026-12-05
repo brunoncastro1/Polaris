@@ -3,6 +3,7 @@ import {supabaseServer} from "@/lib/supabase/server";
 import {supabaseAdmin} from "@/lib/supabase/admin";
 import {demoMode} from "@/lib/config";
 import {validReportId} from "@/lib/report-drafts";
+import {sendFeedbackAlert} from "@/lib/feedback-alert";
 type State={error?:string;success?:boolean;reference?:string};
 export async function saveFeedback(_:State,form:FormData):Promise<State>{
   const text=(k:string)=>String(form.get(k)??"").trim();
@@ -18,5 +19,6 @@ export async function saveFeedback(_:State,form:FormData):Promise<State>{
   const feedback={id,clientId:member.client_id,userId:user.id,email:user.email,name:member.name,visitId:visitId||null,kind,area,message,followup:followup==="yes",status:"new",createdAt:new Date().toISOString()};
   const {error}=await supabaseAdmin().storage.from("visit-photos").upload(`client-feedback/${member.client_id}/${id}.json`,Buffer.from(JSON.stringify(feedback)),{contentType:"application/json",upsert:false});
   if(error&&String(error.statusCode)!=="409")return {error:"Your feedback could not be saved. Please try again or call Polaris."};
+  await sendFeedbackAlert({id,clientId:member.client_id,name:member.name,email:user.email,kind,area,message,followup:feedback.followup,source:"portal"});
   return {success:true,reference:id.slice(0,8).toUpperCase()};
 }
