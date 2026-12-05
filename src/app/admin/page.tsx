@@ -82,7 +82,7 @@ export default async function AdminPage() {
             <thead><tr><th>Client</th><th>People with access</th><th>Last visit</th><th>Visit email</th><th>Next visit</th><th className="r">Balance</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id}>
-                <td><b>{r.name}</b><div className="sub">{r.sites} {r.sites === 1 ? "building" : "buildings"}</div></td>
+                <td><b>{r.name}</b><div className="sub">{r.sites} {r.sites === 1 ? "building" : "buildings"}</div><Link href={`/admin/reports/new?clientId=${r.id}`}>Create service report</Link></td>
                 <td style={{ whiteSpace: "normal", minWidth: 260 }}>
                   <div className="contacts">{r.contacts.map((c) => (
                     <div key={c.id} className="contact">
@@ -94,7 +94,7 @@ export default async function AdminPage() {
                   </div>
                   <AddContactForm clientId={r.id} />
                 </td>
-                <td>{r.lastVisit ? fmtDate(r.lastVisit.date) : "—"}<div className="sub">{r.visits} completed</div></td>
+                <td>{r.lastVisit ? <Link href={`/admin/reports/${r.lastVisit.id}`}>{fmtDate(r.lastVisit.date)}</Link> : "—"}<div className="sub">{r.visits} completed</div></td>
                 <td>{r.lastVisit ? <>
                   <span className={`pill ${r.lastVisit.emailed ? "ok" : "warn"}`}>{r.lastVisit.emailed ? "Sent" : "Not sent"}</span>
                   <ResendEmailButton visitId={r.lastVisit.id} sent={Boolean(r.lastVisit.emailed)} /></> : "—"}</td>

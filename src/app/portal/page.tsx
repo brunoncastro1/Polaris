@@ -34,7 +34,7 @@ export default async function Overview() {
             <div><span className="pill ok">Completed</span>
               <dl className="meta">
                 {last.team && <><dt>Team</dt><dd>{last.team}</dd></>}
-                <dt>Time on site</dt><dd>{fmtTime(last.clockIn)}–{fmtTime(last.clockOut)} ({duration(last.clockIn, last.clockOut)})</dd>
+                {last.clockIn && last.clockOut && <><dt>Time on site</dt><dd>{fmtTime(last.clockIn)}–{fmtTime(last.clockOut)} ({duration(last.clockIn, last.clockOut)})</dd></>}
                 <dt>Tasks done</dt><dd>{last.tasks.length}</dd>
               </dl>
               {last.teamNote && <div className="note"><b>Note from your team:</b> {last.teamNote}</div>}

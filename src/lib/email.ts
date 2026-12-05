@@ -28,10 +28,10 @@ export function visitEmailHtml(v: EmailVisit) {
   <tr><td style="background:${navy};padding:20px 24px"><img src="${siteUrl}/logo-white.png" alt="${esc(brand.name)}" height="44" style="display:block;height:44px;width:auto;border:0"></td></tr>
   <tr><td style="padding:28px 24px 8px;font:700 22px Arial,sans-serif;color:#14232e">Hi ${esc(v.firstName)}, your facility is all set</td></tr>
   <tr><td style="padding:0 24px 18px;font:15px/1.6 Arial,sans-serif;color:#33434e">${esc(v.team || "Our team")} completed your ${esc(v.title.toLowerCase())}${v.site ? ` at <b>${esc(v.site)}</b>` : ""} on ${esc(fmtDate(v.startsAt, { weekday: "long", month: "long", day: "numeric" }))}. Here's what we did.</td></tr>
-  <tr><td style="padding:0 24px 22px"><table width="100%" cellpadding="12" cellspacing="0" style="background:#e8eef6;border-radius:8px;font:13px Arial,sans-serif;color:#5d6f7b"><tr>
+  ${v.clockIn && v.clockOut ? `<tr><td style="padding:0 24px 22px"><table width="100%" cellpadding="12" cellspacing="0" style="background:#e8eef6;border-radius:8px;font:13px Arial,sans-serif;color:#5d6f7b"><tr>
     <td>ARRIVED<br><b style="font-size:15px;color:#14232e">${fmtTime(v.clockIn)}</b></td>
     <td>FINISHED<br><b style="font-size:15px;color:#14232e">${fmtTime(v.clockOut)}</b></td>
-    <td>TIME ON SITE<br><b style="font-size:15px;color:#14232e">${duration(v.clockIn, v.clockOut)}</b></td></tr></table></td></tr>
+    <td>TIME ON SITE<br><b style="font-size:15px;color:#14232e">${duration(v.clockIn, v.clockOut)}</b></td></tr></table></td></tr>` : ""}
   ${pairs ? `<tr><td style="padding:0 24px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:0 0 10px;font:700 16px Arial,sans-serif;color:#14232e">Before &amp; after</td></tr>${pairs}</table></td></tr>` : ""}
   ${shown.length ? `<tr><td style="padding:6px 24px 0;font:700 16px Arial,sans-serif;color:#14232e">What we did</td></tr>
   <tr><td style="padding:8px 24px 0;font:14px/1.7 Arial,sans-serif;color:#33434e">${shown.map((t) => `<span style="color:#1f8a4c;font-weight:700">&#10003;</span>&nbsp; ${esc(t)}`).join("<br>")}${more > 0 ? `<br><span style="color:#5d6f7b">+ ${more} more in your portal</span>` : ""}</td></tr>` : ""}

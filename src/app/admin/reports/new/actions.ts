@@ -1,0 +1,58 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { isAdmin } from "@/lib/admin";
+import { demoMode } from "@/lib/config";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+
+type State = { error?: string };
+export async function saveReport(_: State, form: FormData): Promise<State> {
+  if (!(await isAdmin())) return { error: "Sign in again before saving." };
+  if (demoMode) return { error: "Service reports require the live database." };
+  const text = (k: string) => String(form.get(k) ?? "").trim();
+  const clientId = text("clientId"), id = text("reportId"), title = text("title"), date = text("date"), site = text("site"), address = text("address"), summary = text("summary");
+  const tasks = text("tasks").split("\n").map(x=>x.trim()).filter(Boolean);
+  if (![clientId,id].every(x=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x))) return { error: "Invalid report or client." };
+  const serviceDate = new Date(`${date}T12:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(+serviceDate) || serviceDate.toISOString().slice(0,10)!==date) return { error: "Enter a valid service date." };
+  if (!title || title.length>160 || !site || site.length>160 || address.length>300 || !summary || summary.length>3000 || !tasks.length || tasks.length>60 || tasks.some(x=>x.length>1000) || text("tasks").length>12000) return { error: "Check the report fields and completed work." };
+  const files = form.getAll("photos").filter((f): f is File=>f instanceof File && f.size>0);
+  if (files.length>10 || files.some(f=>f.size>5*1024*1024) || files.reduce((s,f)=>s+f.size,0)>20*1024*1024) return { error: "Use up to 10 photos, 5 MB each and 20 MB total." };
+  const images: { bytes: Buffer; extension: string; type: string }[] = [];
+  for (const file of files) {
+    const b = Buffer.from(await file.arrayBuffer());
+    const extension = b[0]===0xff && b[1]===0xd8 && b[2]===0xff ? "jpg" : b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? "png" : b.toString("ascii",0,4)==="RIFF" && b.toString("ascii",8,12)==="WEBP" ? "webp" : null;
+    if (!extension) return { error: "Photos must be genuine JPEG, PNG or WebP images." };
+    images.push({ bytes:b, extension, type:extension==="jpg" ? "image/jpeg" : `image/${extension}` });
+  }
+  const db = supabaseAdmin();
+  const { data: client, error: ce } = await db.from("clients").select("id").eq("id",clientId).single();
+  if (ce || !client) return { error: "Client not found." };
+  const { data: existing } = await db.from("visits").select("id,client_id").eq("id",id).maybeSingle();
+  if (existing) return { error: "This report has already been saved. Return to Admin to open it." };
+  const paths: string[] = [];
+  let inserted = false;
+  try {
+    for (let i=0; i<images.length; i++) {
+      const image = images[i], path = `${clientId}/${id}/${String(i+1).padStart(2,"0")}.${image.extension}`;
+      const { error } = await db.storage.from("visit-photos").upload(path,image.bytes,{contentType:image.type,upsert:false});
+      if (error) throw error;
+      paths.push(path);
+    }
+    const { error } = await db.from("visits").insert({id,client_id:clientId,jobber_visit_id:`manual:${id}`,title,site_name:site,site_address:address || null,status:"completed",starts_at:serviceDate.toISOString(),clock_in:null,clock_out:null,team:"Polaris Pro Clean",tasks,team_note:summary});
+    if (error) throw error;
+    inserted=true;
+    if (paths.length) {
+      const { error: pe } = await db.from("visit_photos").insert(paths.map((path,i)=>({visit_id:id,kind:"other",room:`Service photo ${i+1}`,storage_path:path})));
+      if (pe) throw pe;
+    }
+  } catch (error) {
+    if (inserted) await db.from("visits").delete().eq("id",id);
+    if (paths.length) await db.storage.from("visit-photos").remove(paths);
+    console.error("admin: service report save failed", error);
+    return { error: "The report could not be saved. Check storage/database configuration and try again." };
+  }
+  // Sending a client message is a separate, explicit admin action.
+  revalidatePath("/admin"); revalidatePath("/portal", "layout");
+  redirect(`/admin/reports/${id}`);
+}

@@ -19,9 +19,9 @@ export default async function VisitPage({ params }: { params: Promise<{ id: stri
           <dl className="meta">
             {v.site && <><dt>Building</dt><dd>{v.site}{v.siteAddress && <div className="sub">{v.siteAddress}</div>}</dd></>}
             {v.team && <><dt>Team</dt><dd>{v.team}</dd></>}
-            <dt>Arrived</dt><dd>{fmtTime(v.clockIn)}</dd>
-            <dt>Finished</dt><dd>{fmtTime(v.clockOut)}</dd>
-            <dt>Time on site</dt><dd>{duration(v.clockIn, v.clockOut)}</dd>
+            {v.clockIn && <><dt>Arrived</dt><dd>{fmtTime(v.clockIn)}</dd></>}
+            {v.clockOut && <><dt>Finished</dt><dd>{fmtTime(v.clockOut)}</dd></>}
+            {v.clockIn && v.clockOut && <><dt>Time on site</dt><dd>{duration(v.clockIn, v.clockOut)}</dd></>}
           </dl>
           {v.teamNote && <div className="note"><b>Note from your team:</b> {v.teamNote}</div>}
         </div>
