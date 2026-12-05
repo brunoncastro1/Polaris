@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/lib/admin";
 import { demoMode } from "@/lib/config";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { readReportDraft, type ReportDraft } from "@/lib/report-drafts";
+import { randomUUID } from "node:crypto";
 
 type State = { error?: string };
 export async function saveReport(_: State, form: FormData): Promise<State> {
@@ -12,6 +14,11 @@ export async function saveReport(_: State, form: FormData): Promise<State> {
   const text = (k: string) => String(form.get(k) ?? "").trim();
   const clientId = text("clientId"), id = text("reportId"), title = text("title"), date = text("date"), site = text("site"), address = text("address"), summary = text("summary");
   const tasks = text("tasks").split("\n").map(x=>x.trim()).filter(Boolean);
+  const draftOnly=text("mode")==="draft";
+  const materials=text("materials").split("\n").map(x=>x.trim()).filter(Boolean);
+  const methods=text("methods").split("\n").map(x=>x.trim()).filter(Boolean);
+  const captions=text("captions").split("\n").map(x=>x.trim());
+  if(materials.length>30||methods.length>30||text("materials").length>6000||text("methods").length>6000||text("captions").length>3000)return {error:"Keep materials, methods and captions within the report limits."};
   if (![clientId,id].every(x=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x))) return { error: "Invalid report or client." };
   const serviceDate = new Date(`${date}T12:00:00Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(+serviceDate) || serviceDate.toISOString().slice(0,10)!==date) return { error: "Enter a valid service date." };
@@ -28,23 +35,32 @@ export async function saveReport(_: State, form: FormData): Promise<State> {
   const db = supabaseAdmin();
   const { data: client, error: ce } = await db.from("clients").select("id").eq("id",clientId).single();
   if (ce || !client) return { error: "Client not found." };
+  const previous=draftOnly?await readReportDraft(id):null;
+  if(previous&&previous.clientId!==clientId)return {error:"Draft belongs to a different client."};
   const { data: existing } = await db.from("visits").select("id,client_id").eq("id",id).maybeSingle();
   if (existing) return { error: "This report has already been saved. Return to Admin to open it." };
   const paths: string[] = [];
   let inserted = false;
   try {
     for (let i=0; i<images.length; i++) {
-      const image = images[i], path = `${clientId}/${id}/${String(i+1).padStart(2,"0")}.${image.extension}`;
+      const image = images[i], path = draftOnly ? `admin-draft-photos/${id}/${randomUUID()}/${String(i+1).padStart(2,"0")}.${image.extension}` : `${clientId}/${id}/${String(i+1).padStart(2,"0")}.${image.extension}`;
       const { error } = await db.storage.from("visit-photos").upload(path,image.bytes,{contentType:image.type,upsert:false});
       if (error) throw error;
       paths.push(path);
     }
+    if(draftOnly){
+      const photos=paths.length?paths.map((path,i)=>({path,caption:captions[i]||`Service photo ${i+1}`})):(previous?.photos??[]).map((p,i)=>({...p,caption:captions[i]||p.caption}));
+      const draft:ReportDraft={id,clientId,title,date,site,address,summary,tasks,materials,methods,photos,updatedAt:new Date().toISOString()};
+      const {error}=await db.storage.from("visit-photos").upload(`admin-drafts/${id}.json`,Buffer.from(JSON.stringify(draft)),{contentType:"application/json",upsert:true});
+      if(error)throw error;
+    }else{
     const { error } = await db.from("visits").insert({id,client_id:clientId,jobber_visit_id:`manual:${id}`,title,site_name:site,site_address:address || null,status:"completed",starts_at:serviceDate.toISOString(),clock_in:null,clock_out:null,team:"Polaris Pro Clean",tasks,team_note:summary});
     if (error) throw error;
     inserted=true;
     if (paths.length) {
       const { error: pe } = await db.from("visit_photos").insert(paths.map((path,i)=>({visit_id:id,kind:"other",room:`Service photo ${i+1}`,storage_path:path})));
       if (pe) throw pe;
+    }
     }
   } catch (error) {
     if (inserted) await db.from("visits").delete().eq("id",id);
@@ -54,5 +70,5 @@ export async function saveReport(_: State, form: FormData): Promise<State> {
   }
   // Sending a client message is a separate, explicit admin action.
   revalidatePath("/admin"); revalidatePath("/portal", "layout");
-  redirect(`/admin/reports/${id}`);
+  redirect(draftOnly?`/admin/reports/drafts/${id}`:`/admin/reports/${id}`);
 }
