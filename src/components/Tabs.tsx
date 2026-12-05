@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 const tabs = [
   { href: "/portal", label: "Overview" },
   { href: "/portal/visits", label: "Visits & photos" },
+  { href: "/portal/feedback", label: "Share feedback" },
   { href: "/portal/billing", label: "Billing" },
   { href: "/portal/account", label: "My info" },
 ];

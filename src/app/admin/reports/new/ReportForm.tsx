@@ -17,7 +17,7 @@ export default function ReportForm({clientId,clientName,initial}:{clientId:strin
     const files=d.getAll("photos").filter((f):f is File=>f instanceof File&&f.size>0);
     const images=files.map(f=>URL.createObjectURL(f));setUrls(images);
     const captions=lines("captions");const photos=images.length?images.map((url,i)=>({url,caption:captions[i]||`Service photo ${i+1}`})):(initial?.photos??[]).map((p,i)=>({...p,caption:captions[i]||p.caption}));
-    setPreview({title:text("title"),date:text("date"),site:text("site"),address:text("address"),summary:text("summary"),tasks:lines("tasks"),materials:lines("materials"),methods:lines("methods"),photos});
+    setPreview({title:text("title"),date:text("date"),site:text("site"),address:text("address"),summary:text("summary"),tasks:lines("tasks"),materials:lines("materials"),methods:lines("methods"),photos,team:text("team")});
   }
   return <form action={action} className="team-form" style={{marginTop:20}}>
     <input type="hidden" name="clientId" value={clientId}/><input type="hidden" name="reportId" value={id}/><input type="hidden" name="mode" value="draft"/>
@@ -27,6 +27,7 @@ export default function ReportForm({clientId,clientName,initial}:{clientId:strin
       <label>Service date<input name="date" type="date" required defaultValue={initial?.date??""}/></label>
       <label>Building<input name="site" required maxLength={160} defaultValue={initial?.site??clientName}/></label>
       <label>Building address<input name="address" maxLength={300} defaultValue={initial?.address??""}/></label>
+      <label>Service team<input name="team" maxLength={200} defaultValue={initial?.team??""}/></label>
       <label>Service summary<textarea name="summary" required rows={4} maxLength={3000} defaultValue={initial?.summary??""}/></label>
       <label>Completed work — one item per line<textarea name="tasks" required rows={12} maxLength={12000} defaultValue={initial?.tasks.join("\n")??""}/></label>
       <label>Materials used — product and application, one per line<textarea name="materials" rows={6} maxLength={6000} defaultValue={initial?.materials.join("\n")??""}/></label>

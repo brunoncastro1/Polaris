@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { demoMode, DEMO_COOKIE, DEMO_EMAIL, DEMO_PASSWORD, siteUrl } from "@/lib/config";
 import { teamMember } from "@/lib/team";
 import { supabaseServer } from "@/lib/supabase/server";
+import {portalNext} from "@/lib/navigation";
 
 export type FormState = { error?: string; message?: string };
 
@@ -15,12 +16,12 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   if (demoMode) {
     if (email !== DEMO_EMAIL || password !== DEMO_PASSWORD) return { error: "That email and password don't match. Use the demo login shown below." };
     (await cookies()).set(DEMO_COOKIE, "1", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
-    redirect("/portal");
+    redirect(portalNext(form.get("next")));
   }
   const sb = await supabaseServer();
   const { error } = await sb.auth.signInWithPassword({ email, password });
   if (error) return { error: "That email and password don't match. Try again or reset your password." };
-  redirect(await teamMember() ? "/team" : "/portal");
+  redirect(await teamMember() ? "/team" : portalNext(form.get("next")));
 }
 
 export async function sendReset(_: FormState, form: FormData): Promise<FormState> {

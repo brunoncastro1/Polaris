@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { getPortalData } from "@/lib/data";
 import { fmtDate, fmtTime, duration } from "@/lib/format";
 import BeforeAfter from "@/components/BeforeAfter";
+import ServiceReport from "@/components/ServiceReport";
 
 export default async function VisitPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const v = (await getPortalData())!.visits.find((x) => x.id === id);
   if (!v) notFound();
+  if(v.reportDetails)return <><div className="report-toolbar"><Link href="/portal/visits">← All visits</Link><span>Service team: {v.team}</span><Link href="/portal/feedback">Share feedback</Link></div><ServiceReport report={{...v.reportDetails,photos:v.photos.map(p=>({url:p.url,caption:p.room||"Service photo"}))}}/></>;
   return (
     <>
       <Link href="/portal/visits" style={{ fontWeight: 600 }}>← All visits</Link>

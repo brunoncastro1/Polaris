@@ -1,6 +1,7 @@
 export type Photo = { kind: "before" | "after" | "other"; room: string | null; url: string };
 
 export type Visit = {
+  reportDetails?: { title:string;date:string;site:string;address:string;summary:string;tasks:string[];materials:string[];methods:string[] };
   id: string;
   title: string;
   site: string | null;

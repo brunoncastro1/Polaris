@@ -5,7 +5,7 @@ export default function Logo({ height = 40 }: { height?: number }) {
   return (
     <span className="brand">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-white.png" alt={brand.name} height={height} style={{ height, width: "auto" }} />
+      <img src="/logo.png" alt={brand.name} height={height} style={{ height, width: "auto" }} />
       <small className="brand-tag">{brand.tagline}</small>
     </span>
   );

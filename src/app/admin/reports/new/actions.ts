@@ -15,6 +15,7 @@ export async function saveReport(_: State, form: FormData): Promise<State> {
   const clientId = text("clientId"), id = text("reportId"), title = text("title"), date = text("date"), site = text("site"), address = text("address"), summary = text("summary");
   const tasks = text("tasks").split("\n").map(x=>x.trim()).filter(Boolean);
   const draftOnly=text("mode")==="draft";
+  const team=text("team");if(team.length>200)return {error:"Keep the service team under 200 characters."};
   const materials=text("materials").split("\n").map(x=>x.trim()).filter(Boolean);
   const methods=text("methods").split("\n").map(x=>x.trim()).filter(Boolean);
   const captions=text("captions").split("\n").map(x=>x.trim());
@@ -50,7 +51,7 @@ export async function saveReport(_: State, form: FormData): Promise<State> {
     }
     if(draftOnly){
       const photos=paths.length?paths.map((path,i)=>({path,caption:captions[i]||`Service photo ${i+1}`})):(previous?.photos??[]).map((p,i)=>({...p,caption:captions[i]||p.caption}));
-      const draft:ReportDraft={id,clientId,title,date,site,address,summary,tasks,materials,methods,photos,updatedAt:new Date().toISOString()};
+      const draft:ReportDraft={id,clientId,title,date,site,address,summary,tasks,materials,methods,photos,team,updatedAt:new Date().toISOString()};
       const {error}=await db.storage.from("visit-photos").upload(`admin-drafts/${id}.json`,Buffer.from(JSON.stringify(draft)),{contentType:"application/json",upsert:true});
       if(error)throw error;
     }else{

@@ -140,7 +140,7 @@ code { font-size: 12.5px; background: var(--accent-soft); padding: 1px 5px; bord
 .report-draft span { font-weight:400; letter-spacing:0; }
 .report-hero { color:#fff; background:linear-gradient(120deg,#0a1520,#103c56); }
 .report-brand { display:flex; align-items:center; justify-content:space-between; padding:28px 40px; border-bottom:1px solid #ffffff24; gap:20px; }
-.report-brand img { height:52px; width:auto; max-width:65%; object-fit:contain; }
+.report-brand img { height:76px; width:auto; max-width:72%; object-fit:contain; }
 .report-brand>span { font-size:10px; letter-spacing:.2em; opacity:.7; }
 .report-hero-body { padding:42px 40px 38px; }
 .service-report .report-eyebrow { text-transform:uppercase; font-size:10px; font-weight:700; letter-spacing:.17em; margin:0 0 12px; color:#697d88; }

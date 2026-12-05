@@ -1,0 +1,20 @@
+import Link from "next/link";
+import {redirect,notFound} from "next/navigation";
+import {isAdmin} from "@/lib/admin";
+import {readReportDraft} from "@/lib/report-drafts";
+import {supabaseAdmin} from "@/lib/supabase/admin";
+import {siteUrl} from "@/lib/config";
+import {welcomeReportEmailHtml} from "@/lib/report-email";
+import ReleaseForm from "./ReleaseForm";
+import TestForm from "./TestForm";
+export const dynamic="force-dynamic";
+export default async function Preview({params}:{params:Promise<{id:string}>}){
+  if(!(await isAdmin()))redirect("/admin");
+  const {id}=await params;const draft=await readReportDraft(id);if(!draft)notFound();
+  const db=supabaseAdmin();
+  const {data:client}=await db.from("clients").select("name").eq("id",draft.clientId).single();
+  const {data:contacts}=await db.from("client_users").select("id,name,email,auth_user_id").eq("client_id",draft.clientId).order("created_at");
+  const c=contacts?.[0];if(!c||!client)notFound();
+  const html=welcomeReportEmailHtml({firstName:(c.name||"there").split(" ")[0],company:client.name,title:draft.title,date:draft.date,email:c.email,portalUrl:`${siteUrl}/login`,preview:!c.auth_user_id});
+  return <main className="wrap" style={{maxWidth:960}}><Link href={`/admin/reports/drafts/${id}`}>← Private report</Link><h1>Email preview</h1><div className="panel"><p><b>To:</b> {c.name} &lt;{c.email}&gt;</p><p><b>Subject:</b> Your first cleaning is complete | {client.name} + Polaris Pro Clean</p><p className="hint">Review only. No email, invitation or portal access has been sent or created.</p></div><iframe title="Welcome email preview" srcDoc={html} sandbox="" style={{width:"100%",height:1030,border:"1px solid #d8e2e8",borderRadius:12}}/><TestForm reportId={id}/><ReleaseForm reportId={id} contactId={c.id} email={c.email}/></main>;
+}

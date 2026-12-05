@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Polaris Pro Clean · Client Portal",
-  description: "See your Polaris Pro Clean service visits, before and after photos, and account.",
+  title: "Polaris Pulse · Beta Client Portal",
+  description: "Polaris Pulse by Polaris Pro Clean: service reports, photos, feedback and billing.",
   robots: { index: false },
 };
 

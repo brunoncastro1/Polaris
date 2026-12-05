@@ -1,6 +1,6 @@
 export const brand = {
   name: "Polaris Pro Clean",
-  tagline: "Client Portal",
+  tagline: "Polaris Pulse · Beta",
   phone: "847-383-7869",
   email: "",
   website: "https://www.polarisproclean.com"

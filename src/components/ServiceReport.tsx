@@ -3,13 +3,13 @@ import { useState } from "react";
 import { fmtDate } from "@/lib/format";
 
 export type ReportPhoto = { url: string; caption: string };
-export type ReportContent = { title: string; date: string; site: string; address: string; summary: string; tasks: string[]; materials: string[]; methods: string[]; photos: ReportPhoto[] };
+export type ReportContent = { title: string; date: string; site: string; address: string; summary: string; tasks: string[]; materials: string[]; methods: string[]; photos: ReportPhoto[];team?:string };
 export default function ServiceReport({ report:r, draft=false }: { report:ReportContent; draft?:boolean }) {
   const [selected,setSelected]=useState<number|null>(null);
   return <article className="service-report">
     {draft && <div className="report-draft">PRIVATE DRAFT <span>For Polaris review - not released to the client</span></div>}
     <header className="report-hero">
-      <div className="report-brand"><img src="/logo-white.png" alt="Polaris Pro Clean"/><span>SERVICE REPORT</span></div>
+      <div className="report-brand"><img src="/logo.png" alt="Polaris Pro Clean"/><span>POLARIS PULSE · BETA</span></div>
       <div className="report-hero-body"><p className="report-eyebrow">{fmtDate(r.date,{month:"long",day:"numeric",year:"numeric"})}</p><h1>{r.title}</h1><p className="report-client">{r.site}</p><p className="report-address">{r.address}</p><div className="report-pills"><span>Detailed facility care</span><span>{r.photos.length} service photos</span></div></div>
       <div className="report-gold-line"/>
     </header>
