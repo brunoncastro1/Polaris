@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { fmtDate } from "@/lib/format";
 import BeforeAfter from "@/components/BeforeAfter";
 import type { Photo } from "@/lib/types";
+import ServiceReport,{type ReportContent} from "@/components/ServiceReport";
 
 export const dynamic = "force-dynamic";
 export default async function Report({ params }: { params: Promise<{ id: string }> }) {
@@ -19,5 +20,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
     const { data } = await db.storage.from("visit-photos").createSignedUrl(p.storage_path,3600);
     if (data) photos.push({kind:p.kind,room:p.room,url:data.signedUrl});
   }
-  return <main className="wrap" style={{ maxWidth: 1000 }}><Link href="/admin">← Admin</Link><div className="sec-h"><div><p className="k">{v.clients?.name} · {fmtDate(v.starts_at,{month:"long",day:"numeric",year:"numeric"})}</p><h1>{v.title}</h1><p className="sub">{v.site_name} · {v.site_address}</p></div><span className="pill ok">Saved to client portal</span></div><div className="panel"><h2>Service summary</h2><p style={{whiteSpace:"pre-line"}}>{v.team_note}</p><h2>Scope completed</h2><ul className="checklist">{(Array.isArray(v.tasks)?v.tasks:[]).map((t:string,i:number)=><li key={i}>{t}</li>)}</ul></div><div className="panel"><h2>Service photo record · {photos.length} photos</h2><BeforeAfter photos={photos}/></div><p className="hint">{v.email_sent_at ? "A visit email has been sent." : "No visit email has been sent. Client invitations are managed separately in Admin."}</p></main>;
+  let details:Partial<ReportContent>={};
+  if(String(v.jobber_visit_id??'').startsWith('manual:')){const {data}=await db.storage.from('visit-photos').download(`published-reports/${id}.json`);if(data)try{const r=JSON.parse(await data.text());if(r.id===id&&r.clientId===v.client_id)details={title:r.title,date:r.date,site:r.site,address:r.address,summary:r.summary,tasks:r.tasks,materials:r.materials,methods:r.methods};}catch{}}
+  return <main className="wrap report-wrap"><div className="report-toolbar"><Link href="/admin">← Admin</Link><span>{v.email_sent_at?'Visit email sent':'No visit email sent'}</span></div><ServiceReport report={{title:v.title||'Cleaning Service',date:v.starts_at,site:v.site_name||v.clients?.name||'Service location',address:v.site_address||'',summary:v.team_note||'The service details and photos recorded for this visit are presented below.',tasks:Array.isArray(v.tasks)?v.tasks:[],materials:[],methods:[],...details,team:v.team||'',photos:photos.map(p=>({url:p.url,caption:[p.room,p.kind==='other'?'':p.kind].filter(Boolean).join(' - ')||'Service photo'}))}}/></main>;
 }
