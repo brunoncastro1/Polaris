@@ -13,6 +13,7 @@ export async function sendTestEmail(_: {error?:string;message?:string},form:Form
   if(!(await isAdmin()))return {error:"Sign in again."};
   const id=String(form.get("reportId")??""),email=String(form.get("testEmail")??"").trim().toLowerCase();
   if(!validReportId(id)||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return {error:"Enter a valid report and test recipient."};
+  if(email!=="bruno@polarisproclean.com")return {error:"Internal tests are restricted to bruno@polarisproclean.com. Client delivery requires the separate approval step."};
   const draft=await readReportDraft(id);if(!draft)return {error:"Draft not found."};
   const db=supabaseAdmin();const {data:client}=await db.from("clients").select("name").eq("id",draft.clientId).single();
   const {data:contacts}=await db.from("client_users").select("email,name").eq("client_id",draft.clientId).order("created_at").limit(1);
