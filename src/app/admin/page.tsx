@@ -106,6 +106,7 @@ export default async function AdminPage() {
         ) : <div className="panel empty">No clients yet. They appear here after the first visit syncs from Jobber.</div>}
         <div className="panel" style={{ display: "grid", gap: 8 }}>
           <h2 style={{ fontSize: 16 }}>Tools</h2>
+          <p className="hint"><Link href="/admin/automation">Automation readiness & Connecteam receipts</Link> · connection status and private incoming activities.</p>
           <p className="hint"><Link href="/admin/feedback">Client feedback inbox</Link> · private service feedback and touch-up requests.</p>
           <p className="hint"><Link href="/admin/reports/drafts">Private service report drafts</Link> · review reports before releasing them to clients.</p>
           <p className="hint"><Link href="/admin/email-preview" target="_blank">Preview the visit email</Link> · see exactly what clients receive.</p>
