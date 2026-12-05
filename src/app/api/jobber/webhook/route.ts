@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { syncVisit, verifyWebhook } from "@/lib/jobber";
-import { sendVisitEmail } from "@/lib/email";
-import { ensureClientLogin } from "@/lib/accounts";
 
 export const maxDuration = 60;
 
@@ -17,9 +15,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const r = await syncVisit(itemId);
-    await ensureClientLogin(r.clientId);
-    if (r.completed && !r.alreadyEmailed) await sendVisitEmail(r.visitId);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, clientId:r.clientId, notification:'Owner approval required; no invitation or email sent.' });
   } catch (e) {
     console.error("webhook failed", topic, itemId, e);
     return NextResponse.json({ ok: false }, { status: 500 }); // Jobber retries on failure

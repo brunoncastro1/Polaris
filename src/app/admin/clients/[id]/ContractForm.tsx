@@ -1,0 +1,8 @@
+'use client';
+import {useActionState} from 'react';
+import {saveContract} from './actions';
+import type {ClientContract} from '@/lib/client-contract';
+export default function ContractForm({id,contract}:{id:string;contract:ClientContract|null}){
+ const [state,action,pending]=useActionState(saveContract,{});
+ return <form action={action} className="panel team-form"><h2>Contract & service plan</h2><p className="hint">Internal review only. Saving does not bill the client or release these details to their portal.</p><input type="hidden" name="clientId" value={id}/><label>Base monthly amount (USD)<input name="amount" type="number" min="0" max="1000000" step="0.01" defaultValue={contract?.amount??''}/></label><label>Service frequency<input name="frequency" defaultValue={contract?.frequency??''}/></label><label>Included scope<textarea name="scope" rows={4} defaultValue={contract?.scope??''}/></label><label>Optional service amount (USD)<input name="optionalAmount" type="number" min="0" max="1000000" step="0.01" defaultValue={contract?.optionalAmount??''}/></label><label>Optional scope and frequency<textarea name="optionalScope" rows={3} defaultValue={contract?.optionalScope??''}/></label><label>Internal notes / source of agreed terms<textarea name="notes" rows={4} defaultValue={contract?.notes??''}/></label><label><input name="confirmed" type="checkbox" value="yes" defaultChecked={contract?.confirmed}/> Amounts and scope verified against the accepted agreement</label><button className="btn" disabled={pending}>{pending?'Saving…':'Save private contract details'}</button>{state.error&&<p role="alert" className="err">{state.error}</p>}{state.message&&<p role="status">{state.message}</p>}</form>;
+}

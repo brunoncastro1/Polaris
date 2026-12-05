@@ -1,0 +1,20 @@
+'use server';
+import {isAdmin} from '@/lib/admin';
+import {supabaseAdmin} from '@/lib/supabase/admin';
+import {validReportId} from '@/lib/report-drafts';
+import {revalidatePath} from 'next/cache';
+import type {ClientContract} from '@/lib/client-contract';
+export async function saveContract(_: {error?:string;message?:string},form:FormData):Promise<{error?:string;message?:string}>{
+ if(!await isAdmin())return {error:'Sign in again.'};
+ const text=(k:string)=>String(form.get(k)??'').trim();const id=text('clientId');
+ if(!validReportId(id))return {error:'Invalid client.'};
+ const amount=(k:string)=>text(k)===''?null:Number(text(k));
+ const base=amount('amount'),optional=amount('optionalAmount');
+ if([base,optional].some(n=>n!==null&&(!Number.isFinite(n)||n<0||n>1000000)))return {error:'Enter valid amounts.'};
+ if(['frequency','scope','optionalScope','notes'].some(k=>text(k).length>6000))return {error:'Please shorten the details.'};
+ const db=supabaseAdmin();const {data:client}=await db.from('clients').select('id').eq('id',id).maybeSingle();if(!client)return {error:'Client not found.'};
+ const c:ClientContract={clientId:id,amount:base,frequency:text('frequency'),optionalAmount:optional,optionalScope:text('optionalScope'),scope:text('scope'),notes:text('notes'),confirmed:form.get('confirmed')==='yes',updatedAt:new Date().toISOString()};
+ const {error}=await db.storage.from('visit-photos').upload(`client-contracts/${id}.json`,Buffer.from(JSON.stringify(c)),{contentType:'application/json',upsert:true});
+ if(error)return {error:'Contract details could not be saved.'};
+ revalidatePath(`/admin/clients/${id}`);return {message:'Saved privately. No invoice, invitation or email was sent.'};
+}

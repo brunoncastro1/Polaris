@@ -19,7 +19,7 @@ assert.equal(core.activationIsCurrent(issued.expiresAt,'superseded',issued.hash,
 assert.equal(core.activationIsCurrent(issued.expiresAt,issued.hash,issued.hash,false,Date.parse(issued.expiresAt)),false);
 const client={...base,activationUrl:origin.clientUrl('/activate/'+issued.token),expiresAt:'2026-12-12T06:00:00Z'};
 const html=email.welcomeReportEmailHtml(client),text=email.welcomeReportEmailText(client);
-for(const output of [html,text]){assert.ok(!output.includes('/admin'));assert.ok(!output.includes('vercel.app'));assert.ok(!output.includes('Preview:'));assert.ok(!output.includes('Nothing has been sent'));assert.ok(output.includes('(312) 731-3883'));assert.ok(output.includes('Founder'));assert.ok(output.includes('sales@polarisproclean.com'));assert.ok(output.includes('seven days'));}
+for(const output of [html,text]){assert.ok(!output.includes('/admin'));assert.ok(!output.includes('vercel.app'));assert.ok(!output.includes('Preview:'));assert.ok(!output.includes('Nothing has been sent'));assert.ok(output.includes('(847) 383-7869'));assert.ok(!output.includes('(312) 731-3883'));assert.ok(output.includes('Founder'));assert.ok(output.includes('sales@polarisproclean.com'));assert.ok(output.includes('seven days'));}
 assert.ok(html.includes('Hi Allison,'));assert.ok(html.includes('Your first service is complete'));assert.ok(html.includes('https://portal.polarisproclean.com/logo.png'));
 const preview=email.welcomeReportEmailHtml({...base,portalUrl:'https://untrusted.example/admin',preview:true,logoSrc:'cid:polaris-logo'});
 assert.ok(preview.includes('demo only'));assert.ok(!preview.includes('untrusted.example'));assert.ok(!preview.includes('/admin'));assert.ok(!preview.includes('/activate/'));assert.ok(preview.includes('cid:polaris-logo'));
@@ -47,3 +47,4 @@ async function checkAtomicRedemption(){
   console.log('Passed: read-only landing, atomic single-use claim, concurrent replay rejection and one account/session in mocked storage only.');
 }
 checkAtomicRedemption().catch(error=>{console.error(error.message);process.exitCode=1});
+

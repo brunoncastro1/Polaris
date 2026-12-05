@@ -70,7 +70,7 @@ export default async function AdminPage() {
         <div className="who"><span>Admin</span><form action={adminLogout}><button className="btn ghost">Log out</button></form></div>
       </div></header>
       <main className="wrap">
-        <div className="sec-h"><h1 style={{ fontSize: 24 }}>Clients</h1>
+        <div className="sec-h"><h1 style={{ fontSize: 24 }}>Clients</h1><Link className="btn" href="/admin/clients/new">New client · private setup</Link>
           <span className={`pill ${jobberConnected ? "ok" : "warn"}`}>{jobberConnected ? "Jobber connected" : "Jobber not connected"}</span></div>
         <div className="grid3">
           <div className="panel"><div className="k">Clients</div><div className="v">{rows.length}</div></div>
@@ -82,7 +82,7 @@ export default async function AdminPage() {
             <thead><tr><th>Client</th><th>People with access</th><th>Last visit</th><th>Visit email</th><th>Next visit</th><th className="r">Balance</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id}>
-                <td><b>{r.name}</b><div className="sub">{r.sites} {r.sites === 1 ? "building" : "buildings"}</div><Link href={`/admin/reports/new?clientId=${r.id}`}>Create service report</Link></td>
+                <td><b><Link href={`/admin/clients/${r.id}`}>{r.name}</Link></b><div className="sub">{r.sites} {r.sites === 1 ? "building" : "buildings"}</div><Link href={`/admin/clients/${r.id}`}>Contract, reports & photos</Link><br/><Link href={`/admin/reports/new?clientId=${r.id}`}>Create service report</Link></td>
                 <td style={{ whiteSpace: "normal", minWidth: 260 }}>
                   <div className="contacts">{r.contacts.map((c) => (
                     <div key={c.id} className="contact">

@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { sendVisitEmail } from "@/lib/email";
 import { teamMember } from "@/lib/team";
 
 export type VisitState = { error?: string; message?: string };
@@ -74,12 +73,5 @@ export async function finishTeamVisit(_: VisitState, form: FormData): Promise<Vi
 
   revalidatePath("/team");
   revalidatePath("/portal", "layout");
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return { message: "Visit published. Email is not configured." };
-  try {
-    const result = await sendVisitEmail(visitId);
-    return { message: result.sent ? "Visit published and email sent." : "Visit published. No new email was sent." };
-  } catch {
-    console.error("Team visit email failed", visitId);
-    return { message: "Visit published. Email could not be sent. An administrator can retry." };
-  }
+  return { message: "Visit recorded. No client email was sent. Owner approval is required for notification." };
 }

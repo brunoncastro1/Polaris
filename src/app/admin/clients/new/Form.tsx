@@ -1,0 +1,4 @@
+'use client';
+import {useActionState} from 'react';
+import {createClient} from './actions';
+export default function NewClientForm(){const [s,action,pending]=useActionState(createClient,{});return <form className="panel team-form" action={action}><p className="hint">Set up the client privately. No account, invitation or email is created.</p><label>Company<input name="name" required maxLength={200}/></label><label>Contact name<input name="contact" required maxLength={200}/></label><label>Contact email<input name="email" type="email" required maxLength={254}/></label><label>Business phone<input name="phone" maxLength={80}/></label><label>Service address<input name="address" maxLength={500}/></label>{s.error&&<p role="alert" className="err">{s.error}</p>}<button className="btn" disabled={pending}>{pending?'Creating…':'Create private client workspace'}</button></form>}
