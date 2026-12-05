@@ -8,7 +8,8 @@ function load(file,imports={}){
 const origin=load('src/lib/client-origin.ts');
 const core=load('src/lib/activation-core.ts');
 const noEffects=()=>{throw new Error('Rendering an email must never create access, publish data or send messages.');};
-const email=load('src/lib/report-email.ts',{'resend':{Resend:class{constructor(){noEffects()}}},'./supabase/admin':{supabaseAdmin:noEffects},'./format':{fmtDate:()=> 'December 4, 2026'},'./client-origin':origin,'./client-domain':{assertClientDomainReady:noEffects},'./portal-activation':{issueClientActivation:noEffects}});
+const service=load('src/lib/service-email.ts',{'./client-origin':origin,'./format':{fmtDate:()=> 'December 4, 2026'}});
+const email=load('src/lib/report-email.ts',{'./service-email':service,'resend':{Resend:class{constructor(){noEffects()}}},'./supabase/admin':{supabaseAdmin:noEffects},'./format':{fmtDate:()=> 'December 4, 2026'},'./client-origin':origin,'./client-domain':{assertClientDomainReady:noEffects},'./portal-activation':{issueClientActivation:noEffects}});
 const base={firstName:'Allison',company:'Sample company',title:'Initial Deep Cleaning',date:'2026-12-04',email:'client@example.test',portalUrl:origin.clientUrl('/portal/visits/example')};
 const issued=core.newActivation(1000000);
 assert.equal(issued.token.length,43);assert.equal(issued.hash.length,64);assert.equal(Date.parse(issued.expiresAt)-1000000,7*24*60*60*1000);
@@ -19,10 +20,10 @@ assert.equal(core.activationIsCurrent(issued.expiresAt,'superseded',issued.hash,
 assert.equal(core.activationIsCurrent(issued.expiresAt,issued.hash,issued.hash,false,Date.parse(issued.expiresAt)),false);
 const client={...base,activationUrl:origin.clientUrl('/activate/'+issued.token),expiresAt:'2026-12-12T06:00:00Z'};
 const html=email.welcomeReportEmailHtml(client),text=email.welcomeReportEmailText(client);
-for(const output of [html,text]){assert.ok(!output.includes('/admin'));assert.ok(!output.includes('vercel.app'));assert.ok(!output.includes('Preview:'));assert.ok(!output.includes('Nothing has been sent'));assert.ok(output.includes('(847) 383-7869'));assert.ok(!output.includes('(312) 731-3883'));assert.ok(output.includes('Founder'));assert.ok(output.includes('sales@polarisproclean.com'));assert.ok(output.includes('seven days'));}
-assert.ok(html.includes('Hi Allison,'));assert.ok(html.includes('Your first service is complete'));assert.ok(html.includes('https://portal.polarisproclean.com/logo.png'));
+for(const output of [html,text]){assert.ok(!output.includes('/admin'));assert.ok(!output.includes('vercel.app'));assert.ok(!output.includes('Preview:'));assert.ok(!output.includes('Nothing has been sent'));assert.ok(output.includes('(847) 383-7869'));assert.ok(!output.includes('(312) 731-3883'));assert.ok(output.includes('Founder'));assert.ok(!output.includes('Demo only'));assert.ok(output.includes('expires on'));}
+assert.ok(html.includes('Dear Allison,'));assert.ok(html.includes('Your service has been completed'));assert.ok(html.includes('https://portal.polarisproclean.com/logo.png'));
 const preview=email.welcomeReportEmailHtml({...base,portalUrl:'https://untrusted.example/admin',preview:true,logoSrc:'cid:polaris-logo'});
-assert.ok(preview.includes('demo only'));assert.ok(!preview.includes('untrusted.example'));assert.ok(!preview.includes('/admin'));assert.ok(!preview.includes('/activate/'));assert.ok(preview.includes('cid:polaris-logo'));
+assert.ok(preview.includes('Demo only'));assert.ok(!preview.includes('untrusted.example'));assert.ok(!preview.includes('/admin'));assert.ok(!preview.includes('/activate/'));assert.ok(preview.includes('cid:polaris-logo'));
 assert.throws(()=>email.welcomeReportEmailHtml({...base,portalUrl:'https://portal.polarisproclean.com/admin'}));
 assert.throws(()=>email.welcomeReportEmailHtml({...base,portalUrl:'https://polaris-three-sand.vercel.app/portal'}));
 assert.throws(()=>email.welcomeReportEmailHtml({...client,expiresAt:undefined}));

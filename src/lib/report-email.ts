@@ -11,7 +11,7 @@ function content(v:WelcomeReportEmail):ServiceEmail{
   const href=test?null:v.activationUrl?validateClientUrl(v.activationUrl,true):validateClientUrl(v.portalUrl);
   if(!test&&v.activationUrl&&(!v.expiresAt||!Number.isFinite(Date.parse(v.expiresAt))))throw new Error("Activation expiry must be specified before sending.");
   const expires=v.expiresAt?new Date(v.expiresAt).toLocaleString("en-US",{timeZone:"America/Chicago",month:"long",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}):"";
-  const note=test?"Internal test: the button is disabled. The real email links to this client's report (with a personal, single-use activation link if they have not signed in yet).":v.activationUrl?`This personal link lets you create your password for ${v.email}. It works once and expires on ${expires}. If it expires, just reply to this email.`:undefined;
+  const note=test?"Demo only — internal test: the button is disabled. The real email links to this client's report (with a personal, single-use activation link if they have not signed in yet).":v.activationUrl?`This personal link lets you create your password for ${v.email}. It works once and expires on ${expires}. If it expires, just reply to this email.`:undefined;
   const logo=test&&(v.logoSrc==="cid:polaris-logo"||v.logoSrc==="/logo.png")?v.logoSrc:`${CLIENT_PORTAL_ORIGIN}/logo.png`;
   return {clientName:v.company,firstName:v.firstName,visitDate:v.date,nextVisit:v.nextVisit??null,button:{label:"View service report",href},note,logoSrc:logo};
 }
