@@ -31,3 +31,14 @@ export async function saveProducts(_: {error?:string;message?:string},form:FormD
  revalidatePath(`/admin/clients/${id}`);revalidatePath("/portal/products");
  return {message:"Confirmed products saved. No email sent."};
 }
+
+export async function prepareNpsInvitation(_: {error?:string;url?:string},form:FormData):Promise<{error?:string;url?:string}>{
+ if(!await isAdmin())return {error:"Sign in again."};
+ const id=String(form.get("clientId")??"");
+ if(!validReportId(id))return {error:"Invalid client."};
+ if(process.env.VERCEL_ENV!=="production")return {url:"/survey/demo"};
+ const {data:client}=await supabaseAdmin().from("clients").select("id,contact_name,email").eq("id",id).maybeSingle();
+ if(!client?.email||!/^\S+@\S+\.\S+$/.test(client.email))return {error:"Confirm the client's email address first."};
+ const {createInvitation,monthKey,surveyOrigin}=await import("@/lib/nps-invitations");
+ try{const token=await createInvitation({clientId:client.id,name:client.contact_name||"",email:client.email,month:monthKey(),expiresAt:Date.now()+30*24*60*60*1000});return {url:`${surveyOrigin()}/survey/${token}`};}catch{return {error:"Could not prepare the private invitation."};}
+}

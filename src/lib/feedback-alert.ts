@@ -3,7 +3,7 @@ import {Resend} from "resend";
 import {supabaseAdmin} from "./supabase/admin";
 
 /** Owner alert for every client feedback (QR and portal): good, bad, anything. Never blocks the client's submission. */
-type Alert={id:string;clientId:string;name?:string|null;email?:string|null;kind:string;satisfaction?:string;area?:string;message:string;followup:boolean;source:"public_qr"|"portal"};
+type Alert={id:string;clientId:string;name?:string|null;email?:string|null;kind:string;satisfaction?:string;area?:string;message:string;followup:boolean;source:"public_qr"|"portal"|"nps_survey"};
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
 const LABEL:Record<string,string>={very_satisfied:"Very satisfied",satisfied:"Satisfied",needs_attention:"Some areas need attention",not_satisfied:"Not satisfied",compliment:"Compliment",attention:"Needs attention",touchup:"Touch-up request",question:"Question"};
 
@@ -16,7 +16,7 @@ export async function sendFeedbackAlert(f:Alert){
     const urgent=f.kind==="attention"||f.kind==="touchup"||f.satisfaction==="needs_attention"||f.satisfaction==="not_satisfied";
     const rating=LABEL[f.satisfaction||f.kind]||f.satisfaction||f.kind;
     const from=[f.name,f.email].filter(Boolean).join(" · ")||"Anonymous";
-    const source=f.source==="public_qr"?"QR code":"Client portal";
+    const source=f.source==="public_qr"?"QR code":f.source==="nps_survey"?"Direct NPS survey":"Client portal";
     const subject=`${urgent?"[URGENT] ":""}New feedback from ${company}: ${rating}`;
     const rows:[string,string][]=[["Client",company],["Rating",rating],["Area",f.area||"-"],["From",from],["Follow-up requested",f.followup?"YES":"No"],["Source",source],["Reference",f.id.slice(0,8).toUpperCase()]];
     const html=`<div style="font-family:Arial,sans-serif;max-width:560px;color:#1e293b">

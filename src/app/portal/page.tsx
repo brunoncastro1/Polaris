@@ -1,4 +1,3 @@
-import NpsForm from "./feedback/NpsForm";
 import Link from "next/link";
 import { getPortalData } from "@/lib/data";
 import { fmtDate, fmtTime, duration, money } from "@/lib/format";
@@ -44,7 +43,6 @@ export default async function Overview() {
         </div>
       ) : <div className="panel empty">After your first service visit, the photos and checklist will show up here.</div>}
       <div className="grid3"><Link className="panel pulse-shortcut" href="/portal/products"><h2>Cleaning products</h2><p className="sub">See what we use and where.</p></Link><Link className="panel pulse-shortcut" href="/portal/feedback"><h2>Need attention?</h2><p className="sub">Share a private service request.</p></Link></div>
-      <NpsForm/>
       {sites.length > 1 && (
         <div className="panel"><h2 style={{ fontSize: 16 }}>Your buildings</h2>
           <div className="sites">{sites.map((s) => {
