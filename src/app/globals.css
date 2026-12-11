@@ -266,3 +266,17 @@ code { font-size: 12.5px; background: var(--accent-soft); padding: 1px 5px; bord
 .product-safety h2{font-size:18px}
 @media(max-width:800px){.products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.products-grid{grid-template-columns:1fr}.products-hero{padding:22px}.product-image{height:185px}.product-body{padding:16px}}
+
+/* Independent technical references, not implied badges or endorsements. */
+.standards-panel h2{font-size:19px}
+.standards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.standards-grid article{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);min-width:0}
+.standard-name{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--accent);margin-bottom:7px}
+.standard-name.green{color:var(--ok)}
+.standards-grid h3{font-size:16px;line-height:1.25}
+.standards-grid p{font-size:13px;color:var(--muted);margin:8px 0;line-height:1.5}
+.standards-grid a{font-size:12px;font-weight:600}
+.standards-note{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.billing-demo{border-left:4px solid var(--warn)}
+.billing-demo h2{font-size:18px}
+@media(max-width:540px){.standards-grid{grid-template-columns:1fr}}
