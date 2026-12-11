@@ -4,6 +4,7 @@ import { demoMode, DEMO_COOKIE } from "./config";
 import { demoData } from "./demo-data";
 import { supabaseServer } from "./supabase/server";
 import { supabaseAdmin } from "./supabase/admin";
+import {readClientProducts} from "./client-products";
 import type { PortalData, Visit } from "./types";
 
 /** Returns the signed-in client's data, or null when nobody is signed in. */
@@ -63,6 +64,7 @@ export async function getPortalData(): Promise<PortalData | null> {
   return {
     client: { name: c.name, contactName: member?.name || c.contact_name || c.name, email: user.email ?? c.email ?? "", phone: c.phone ?? "", address: c.address ?? "", plan: c.plan ?? "",
       accessNotes: c.access_notes ?? "", preferences: c.preferences ?? "", clientSince: c.client_since },
+    products: await readClientProducts(c.id),
     visits,
     invoices: (inv ?? []).map((i: any) => ({ id: i.id, number: i.number ?? "", subject: i.subject ?? "", issuedAt: i.issued_at,
       dueAt: i.due_at, total: Number(i.total), balance: Number(i.balance), status: i.status ?? "", paymentUrl: i.payment_url })),

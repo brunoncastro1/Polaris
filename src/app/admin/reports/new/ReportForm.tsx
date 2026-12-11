@@ -29,11 +29,11 @@ export default function ReportForm({clientId,clientName,initial}:{clientId:strin
       <label>Building address<input name="address" maxLength={300} defaultValue={initial?.address??""}/></label>
       <label>Service team<input name="team" maxLength={200} defaultValue={initial?.team??""}/></label>
       <label>Service summary<textarea name="summary" required rows={4} maxLength={3000} defaultValue={initial?.summary??""}/></label>
-      <label>Completed work — one item per line<textarea name="tasks" required rows={12} maxLength={12000} defaultValue={initial?.tasks.join("\n")??""}/></label>
-      <label>Materials used — product and application, one per line<textarea name="materials" rows={6} maxLength={6000} defaultValue={initial?.materials.join("\n")??""}/></label>
+      <label>Completed work — one area and task per line (only verified work)<textarea name="tasks" required rows={12} placeholder={"Entrance: ...\nOffice: ...\nConference room: ...\nKitchen: ...\nRestroom: ..."} maxLength={12000} defaultValue={initial?.tasks.join("\n")??""}/></label>
+      <label>Materials used — exact product and application, one per line<textarea name="materials" rows={6} maxLength={6000} defaultValue={initial?.materials.join("\n")??""}/></label>
       <label>Methods — one item per line<textarea name="methods" rows={5} maxLength={6000} defaultValue={initial?.methods.join("\n")??""}/></label>
       <label>Service photos<input name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp"/></label>
-      <p className="hint">Up to 10 photos, 5 MB each, 20 MB total. When editing, leave this empty to keep saved photos.</p>
+      <p className="hint">Up to 10 photos, 5 MB each, 20 MB total. Use only client-authorized areas; caption by room. When editing, leave this empty to keep saved photos.</p>
       <label>Photo captions — in upload order<textarea name="captions" rows={5} maxLength={3000} defaultValue={initial?.photos.map(p=>p.caption).join("\n")??""}/></label>
       <button type="button" className="btn" onClick={e=>review(e.currentTarget.form!)}>Review visual report</button>
     </div>

@@ -1,3 +1,4 @@
+import type {Product} from "./product-catalog";
 export type Photo = { kind: "before" | "after" | "other"; room: string | null; url: string };
 
 export type Visit = {
@@ -40,4 +41,4 @@ export type Client = {
   clientSince: string | null;
 };
 
-export type PortalData = { client: Client; visits: Visit[]; invoices: Invoice[] };
+export type PortalData = { client: Client; products?: Product[]; visits: Visit[]; invoices: Invoice[] };

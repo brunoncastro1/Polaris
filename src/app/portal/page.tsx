@@ -31,7 +31,7 @@ export default async function Overview() {
           <div className="sec-h"><h2>Last visit · {fmtDate(last.startsAt)}{last.site && <span className="sub" style={{ fontWeight: 400 }}> · {last.site}</span>}</h2><Link href={`/portal/visits/${last.id}`} style={{ fontWeight: 600 }}>Open visit →</Link></div>
           <div className="detail">
             <BeforeAfter photos={last.photos} />
-            <div><span className="pill ok">Completed</span>
+            <div><span className="pill ok">{last.reportDetails?"Reviewed report":"Completed"}</span>
               <dl className="meta">
                 {last.team && <><dt>Team</dt><dd>{last.team}</dd></>}
                 {last.clockIn && last.clockOut && <><dt>Time on site</dt><dd>{fmtTime(last.clockIn)}–{fmtTime(last.clockOut)} ({duration(last.clockIn, last.clockOut)})</dd></>}
@@ -42,6 +42,7 @@ export default async function Overview() {
           </div>
         </div>
       ) : <div className="panel empty">After your first service visit, the photos and checklist will show up here.</div>}
+      <div className="grid3"><Link className="panel pulse-shortcut" href="/portal/products"><h2>Cleaning products</h2><p className="sub">See what we use and where.</p></Link><Link className="panel pulse-shortcut" href="/portal/feedback"><h2>Need attention?</h2><p className="sub">Share a private service request.</p></Link></div>
       {sites.length > 1 && (
         <div className="panel"><h2 style={{ fontSize: 16 }}>Your buildings</h2>
           <div className="sites">{sites.map((s) => {
