@@ -14,7 +14,7 @@ export async function sendFeedbackAlert(f:Alert){
     const {data:client}=await supabaseAdmin().from("clients").select("name").eq("id",f.clientId).maybeSingle();
     const company=client?.name||"Client";
     const urgent=f.kind==="attention"||f.kind==="touchup"||f.satisfaction==="needs_attention"||f.satisfaction==="not_satisfied";
-    const rating=LABEL[f.satisfaction||f.kind]||f.kind;
+    const rating=LABEL[f.satisfaction||f.kind]||f.satisfaction||f.kind;
     const from=[f.name,f.email].filter(Boolean).join(" · ")||"Anonymous";
     const source=f.source==="public_qr"?"QR code":"Client portal";
     const subject=`${urgent?"[URGENT] ":""}New feedback from ${company}: ${rating}`;

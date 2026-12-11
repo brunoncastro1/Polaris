@@ -18,3 +18,16 @@ export async function saveContract(_: {error?:string;message?:string},form:FormD
  if(error)return {error:'Contract details could not be saved.'};
  revalidatePath(`/admin/clients/${id}`);return {message:'Saved privately. No invoice, invitation or email was sent.'};
 }
+
+export async function saveProducts(_: {error?:string;message?:string},form:FormData):Promise<{error?:string;message?:string}>{
+ if(!await isAdmin())return {error:"Sign in again."};
+ const id=String(form.get("clientId")??""),text=String(form.get("products")??"");
+ if(!validReportId(id)||text.length>30000)return {error:"Invalid client or catalog."};
+ const db=supabaseAdmin();const {data:client}=await db.from("clients").select("id").eq("id",id).maybeSingle();if(!client)return {error:"Client not found."};
+ const {parseProductCatalog}=await import("@/lib/product-catalog");
+ let products;try{products=parseProductCatalog(text);}catch(e){return {error:(e as Error).message};}
+ const {error}=await db.storage.from("visit-photos").upload(`client-products/${id}.json`,Buffer.from(JSON.stringify({clientId:id,products,updatedAt:new Date().toISOString()})),{contentType:"application/json",upsert:true});
+ if(error)return {error:"Could not save the catalog."};
+ revalidatePath(`/admin/clients/${id}`);revalidatePath("/portal/products");
+ return {message:"Confirmed products saved. No email sent."};
+}
