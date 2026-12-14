@@ -29,6 +29,7 @@ export type Invoice = {
 };
 
 export type Client = {
+  cleaningProducts?: readonly { name: string; use: string }[];
   name: string;          // company
   contactName: string;   // person signed in
   email: string;

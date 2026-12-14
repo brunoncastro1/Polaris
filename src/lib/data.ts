@@ -6,6 +6,15 @@ import { supabaseServer } from "./supabase/server";
 import { supabaseAdmin } from "./supabase/admin";
 import type { PortalData, Visit } from "./types";
 
+const uniluxClientId = "4d69ff0a-d5ff-4b54-ab5e-385b67730199";
+const uniluxCleaningProducts = [
+  { name: "Ecolab No Rinse Neutral Floor Concentrate Cleaner", use: "Routine cleaning of compatible hard floors." },
+  { name: "Ecolab Heavy-Duty Citrus Degreaser", use: "Targeted cleaning of heavier soil on compatible surfaces." },
+  { name: "Simple Green Pro 3 Plus Antibacterial Cleaner and Disinfectant", use: "Cleaning and disinfection of compatible surfaces and touchpoints." },
+  { name: "Simple Green Clean Building Glass Cleaner Concentrate", use: "Cleaning glass and mirrors." },
+  { name: "Weiman Stainless Steel Cleaner and Polish Spray", use: "Cleaning and polishing compatible stainless-steel finishes." },
+] as const;
+
 /** Returns the signed-in client's data, or null when nobody is signed in. */
 export async function getPortalData(): Promise<PortalData | null> {
   if (demoMode) {
@@ -62,7 +71,8 @@ export async function getPortalData(): Promise<PortalData | null> {
 
   return {
     client: { name: c.name, contactName: member?.name || c.contact_name || c.name, email: user.email ?? c.email ?? "", phone: c.phone ?? "", address: c.address ?? "", plan: c.plan ?? "",
-      accessNotes: c.access_notes ?? "", preferences: c.preferences ?? "", clientSince: c.client_since },
+      accessNotes: c.access_notes ?? "", preferences: c.preferences ?? "", clientSince: c.client_since,
+      cleaningProducts: member?.client_id === uniluxClientId ? uniluxCleaningProducts : undefined },
     visits,
     invoices: (inv ?? []).map((i: any) => ({ id: i.id, number: i.number ?? "", subject: i.subject ?? "", issuedAt: i.issued_at,
       dueAt: i.due_at, total: Number(i.total), balance: Number(i.balance), status: i.status ?? "", paymentUrl: i.payment_url })),

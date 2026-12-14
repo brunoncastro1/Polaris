@@ -26,6 +26,20 @@ export default async function Overview() {
         <div className="panel"><div className="k">Your plan</div><div className="v" style={{ fontSize: 19 }}>{client.plan || "Commercial cleaning"}</div>
           {client.clientSince && <div className="sub">Client since {fmtDate(client.clientSince, { month: "long", year: "numeric" })}</div>}</div>
       </div>
+      {client.cleaningProducts && client.cleaningProducts.length > 0 && (
+        <section className="panel" aria-labelledby="cleaning-products">
+          <div className="sec-h"><h2 id="cleaning-products">Cleaning products</h2></div>
+          <p className="sub">Standard Polaris Pro Clean products for your location.</p>
+          <dl>
+            {client.cleaningProducts.map(({ name, use }) => (
+              <div key={name} style={{ marginBlock: 12 }}>
+                <dt><strong>{name}</strong></dt>
+                <dd style={{ marginInlineStart: 0 }}>{use}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       {last ? (
         <div className="panel" style={{ display: "grid", gap: 14 }}>
           <div className="sec-h"><h2>Last visit · {fmtDate(last.startsAt)}{last.site && <span className="sub" style={{ fontWeight: 400 }}> · {last.site}</span>}</h2><Link href={`/portal/visits/${last.id}`} style={{ fontWeight: 600 }}>Open visit →</Link></div>
