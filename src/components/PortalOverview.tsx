@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { PortalData } from "@/lib/types";
 import { fmtDate, fmtTime, duration, money } from "@/lib/format";
 import BeforeAfter from "@/components/BeforeAfter";
@@ -25,9 +26,22 @@ export default function PortalOverview({ data, preview = false }: { data: Portal
         <div className="panel"><div className="k">Balance due</div><div className="v">{money(due)}</div>
           <div className="sub">{due > 0 ? <span className="pill warn">{firstDue ? `Due ${fmtDate(firstDue.dueAt!, { month: "short", day: "numeric" })}` : "Open"}</span> : <span className="pill ok">{invoices.length ? "All paid" : "No open invoices"}</span>}</div></div>
         <div className="panel"><div className="k">Your plan</div><div className="v" style={{ fontSize: 19 }}>{client.plan || "Commercial cleaning"}</div>
-          {client.monthlyContractAmount !== undefined && <div className="sub">{money(client.monthlyContractAmount)} per month · Includes monthly warehouse floor cleaning</div>}
+          {client.monthlyContractAmount !== undefined && <div className="sub">{money(client.monthlyContractAmount)} per month</div>}
           {client.clientSince && <div className="sub">Client since {fmtDate(client.clientSince, { month: "long", year: "numeric" })}</div>}</div>
       </div>
+      {client.cleaningProducts?.length ? (
+        <section className="panel" aria-labelledby="overview-cleaning-products">
+          <div className="sec-h"><h2 id="overview-cleaning-products">Cleaning products used</h2><span className="sub">Standard Polaris Pro Clean products</span></div>
+          <ul className="cleaning-products">
+            {client.cleaningProducts.map((product) => (
+              <li key={product.image}>
+                <Image src={`/cleaning-products/${product.image}.webp`} alt="" width={90} height={130} unoptimized />
+                <div><strong>{product.name}</strong><p className="sub">{product.use}</p></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {last ? (
         <div className="panel" style={{ display: "grid", gap: 14 }}>
           <div className="sec-h"><h2>Last visit · {fmtDate(last.startsAt)}{last.site && <span className="sub" style={{ fontWeight: 400 }}> · {last.site}</span>}</h2>{!preview && <Link href={`/portal/visits/${last.id}`} style={{ fontWeight: 600 }}>Open visit →</Link>}</div>

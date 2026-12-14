@@ -1,5 +1,6 @@
 import type { PortalData, Photo } from "./types";
 import { sceneUri } from "./demo-scenes";
+import { defaultCleaningProducts } from "./portal-defaults";
 
 // Sample commercial client (a property manager with three buildings), used in demo mode only.
 const photos = (rooms: string[], seed: number): Photo[] =>
@@ -23,6 +24,7 @@ export const demoData: PortalData = {
     accessNotes: "Key cards at each building's security desk · alarm codes on file",
     preferences: "Green-certified products in medical suites · report any maintenance issues by email",
     clientSince: "2025-04-01",
+    cleaningProducts: defaultCleaningProducts,
   },
   visits: [
     { id: "v8", ...S2, title: "Custodial service", status: "scheduled", startsAt: "2026-12-03T00:00:00Z", clockIn: null, clockOut: null, team: "Ana & Carlos", tasks: [], teamNote: null, photos: [] },

@@ -21,7 +21,7 @@ export default async function Billing() {
         <div className="panel" style={{ display: "grid", alignContent: "center", gap: 8 }}>
           {payable ? <a className="btn" href={payable.paymentUrl!} target="_blank" rel="noreferrer">Pay {money(due)} securely</a>
                    : <span className="pill ok" style={{ justifySelf: "start" }}>{due > 0 ? "Payment link coming soon" : "Nothing to pay"}</span>}
-          <span className="hint">Payments are processed by Jobber.</span>
+          <span className="hint">Payments are processed securely through the payment link.</span>
         </div>
       </div>
       {invoices.length ? (

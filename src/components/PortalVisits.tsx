@@ -36,7 +36,7 @@ export default function PortalVisits({ data, site, preview = false }: { data: Po
       {upcoming.map(({ id, date, visit }) => (
         <div key={id} className="panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <div style={{ minWidth: 0 }}><div className="k">Upcoming</div><b>{fmtDate(visit?.startsAt ?? date)}{visit && <> · {fmtTime(visit.startsAt)}</>}</b>
-            <div className="sub">{visit ? [visit.site, visit.title, visit.team && `with ${visit.team}`].filter(Boolean).join(" · ") : "Weekly Friday cleaning"}</div></div>
+            <div className="sub">{visit ? [visit.site, visit.title, visit.team && `with ${visit.team}`].filter(Boolean).join(" · ") : (client.plan || "Scheduled cleaning")}</div></div>
           <span className="pill info">Scheduled</span>
         </div>
       ))}
