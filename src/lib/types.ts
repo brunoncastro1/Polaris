@@ -2,6 +2,7 @@ export type Photo = { kind: "before" | "after" | "other"; room: string | null; u
 
 export type Visit = {
   reportDetails?: { title:string;date:string;site:string;address:string;summary:string;tasks:string[];materials:string[];methods:string[] };
+  emailSentAt?: string | null;
   id: string;
   title: string;
   site: string | null;

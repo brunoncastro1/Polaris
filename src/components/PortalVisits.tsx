@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { PortalData } from "@/lib/types";
 import { fmtDate, fmtTime } from "@/lib/format";
 import VisitRow from "@/components/VisitRow";
@@ -14,19 +13,6 @@ export default function PortalVisits({ data, site, preview = false }: { data: Po
   return (
     <>
       <div className="sec-h"><h2>Visits &amp; photos</h2>{sites.length > 1 && <span className="sub">{sites.length} buildings</span>}</div>
-      {client.cleaningProducts?.length ? (
-        <section className="panel" aria-labelledby="cleaning-products">
-          <div className="sec-h"><h2 id="cleaning-products">Cleaning products</h2></div>
-          <ul className="cleaning-products">
-            {client.cleaningProducts.map((product) => (
-              <li key={product.image}>
-                <Image src={`/cleaning-products/${product.image}.webp`} alt="" width={90} height={130} unoptimized />
-                <div><strong>{product.name}</strong><p className="sub">{product.use}</p></div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
       {!preview && sites.length > 1 && (
         <nav className="rooms" aria-label="Filter by building" style={{ marginTop: 0 }}>
           <Link href="/portal/visits" className="chip" aria-current={!site ? "page" : undefined}>All buildings</Link>
@@ -40,8 +26,7 @@ export default function PortalVisits({ data, site, preview = false }: { data: Po
           <span className="pill info">Scheduled</span>
         </div>
       ))}
-      {done.length ? <div className="visits">{done.map((v) => preview ? <div className="panel" key={v.id}>{fmtDate(v.startsAt)} · {v.title}</div> : <VisitRow key={v.id} v={v} />)}</div>
-                   : <div className="panel empty">Completed visits will be listed here.</div>}
+      {done.length ? <section aria-labelledby="completed-cleanings"><div className="sec-h"><h2 id="completed-cleanings">Completed cleanings</h2><span className="sub">{done.length} completed</span></div><div className="visits">{done.map((v) => <VisitRow key={v.id} v={v} preview={preview} />)}</div></section> : null}
     </>
   );
 }

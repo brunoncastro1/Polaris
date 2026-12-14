@@ -7,6 +7,7 @@ import { supabaseAdmin } from "./supabase/admin";
 import { isAdmin } from "./admin";
 import { readClientContract } from "./client-contract";
 import { defaultCleaningProducts } from "./portal-defaults";
+import { uniluxCompletedVisits } from "./unilux-history";
 import type { PortalData, Visit } from "./types";
 
 const uniluxClientId = "4d69ff0a-d5ff-4b54-ab5e-385b67730199";
@@ -70,13 +71,30 @@ async function loadClientPortal(sb: Awaited<ReturnType<typeof supabaseServer>>, 
     const {data}=await supabaseAdmin().storage.from("visit-photos").download(`published-reports/${v.id}.json`);
     if(data)try{const r=JSON.parse(await data.text());if(r.clientId===c.id&&r.id===v.id)reportDetails.set(v.id,{title:r.title,date:r.date,site:r.site,address:r.address,summary:r.summary,tasks:r.tasks,materials:r.materials,methods:r.methods});}catch{}
   }));
-  const visits: Visit[] = (vs ?? []).map((v: any) => ({
+  const liveVisits: Visit[] = (vs ?? []).map((v: any) => ({
+    emailSentAt: v.email_sent_at,
     reportDetails:reportDetails.get(v.id),
     id: v.id, title: v.title ?? "Cleaning visit", site: v.site_name, siteAddress: v.site_address, status: v.status, startsAt: v.starts_at,
     clockIn: v.clock_in, clockOut: v.clock_out, team: v.team ?? "", tasks: Array.isArray(v.tasks) ? v.tasks : [], teamNote: v.team_note,
     photos: (photosByVisit.get(v.id) ?? []).filter((p: any) => signed.has(p.storage_path))
       .map((p: any) => ({ kind: p.kind, room: p.room, url: signed.get(p.storage_path)! })),
   }));
+  const normalizedVisits = c.id === uniluxClientId
+    ? liveVisits.map((v) => {
+        const seed = uniluxCompletedVisits.find((candidate) => candidate.startsAt.slice(0, 10) === String(v.startsAt).slice(0, 10));
+        return seed && v.status === "completed" ? {
+          ...v,
+          emailSentAt: v.emailSentAt ?? seed.emailSentAt,
+          tasks: v.tasks.length ? v.tasks : [...seed.tasks],
+          teamNote: v.teamNote ?? seed.teamNote,
+        } : v;
+      })
+    : liveVisits;
+  const visitDates = new Set(normalizedVisits.map((v) => String(v.startsAt).slice(0, 10)));
+  const seededVisits = c.id === uniluxClientId
+    ? uniluxCompletedVisits.filter((v) => !visitDates.has(v.startsAt.slice(0, 10)))
+    : [];
+  const visits = [...normalizedVisits, ...seededVisits].sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
 
   return {
     client: { name: c.name, contactName: contactName || c.contact_name || c.name, email: email ?? c.email ?? "", phone: c.phone ?? "", address: c.address ?? "", plan: c.plan ?? "",
