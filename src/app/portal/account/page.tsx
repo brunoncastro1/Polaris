@@ -1,9 +1,10 @@
 import { getPortalData } from "@/lib/data";
 import { Fragment } from "react";
 import { brand } from "@/lib/config";
+import type { PortalData } from "@/lib/types";
 
-export default async function Account() {
-  const { client, visits } = (await getPortalData())!;
+export default async function Account({ data: providedData }: { data?: PortalData } = {}) {
+  const { client, visits } = providedData ?? (await getPortalData())!;
   const sites = [...new Map(visits.filter((v) => v.site).map((v) => [v.site!, v.siteAddress ?? ""])).entries()];
   const rows: [string, string][] = [["Company", client.name], ["Signed in as", client.contactName], ["Email", client.email], ["Phone", client.phone], ["Billing address", client.address],
     ["Service plan", client.plan], ["Site access", client.accessNotes], ["Special instructions", client.preferences]];

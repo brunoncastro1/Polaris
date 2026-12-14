@@ -1,10 +1,11 @@
 import { getPortalData } from "@/lib/data";
 import { fmtDate, money } from "@/lib/format";
+import type { PortalData } from "@/lib/types";
 
 const label = (s: string) => ({ paid: "Paid", awaiting_payment: "Awaiting payment", past_due: "Past due", bad_debt: "Past due" } as Record<string, string>)[s] ?? (s ? s.replace(/_/g, " ") : "—");
 
-export default async function Billing() {
-  const { client, invoices } = (await getPortalData())!;
+export default async function Billing({ data: providedData }: { data?: PortalData } = {}) {
+  const { client, invoices } = providedData ?? (await getPortalData())!;
   const due = invoices.reduce((a, i) => a + i.balance, 0);
   const year = new Date().getFullYear();
   const paidYear = invoices.filter((i) => i.issuedAt.startsWith(String(year))).reduce((a, i) => a + (i.total - i.balance), 0);

@@ -3,7 +3,10 @@ import { notFound, redirect } from "next/navigation";
 import Logo from "@/components/Logo";
 import PortalOverview from "@/components/PortalOverview";
 import PortalVisits from "@/components/PortalVisits";
-import Tabs from "@/components/Tabs";
+import Tabs, { type PreviewTab } from "@/components/Tabs";
+import Billing from "@/app/portal/billing/page";
+import Account from "@/app/portal/account/page";
+import Feedback from "@/app/portal/feedback/page";
 import { isAdmin } from "@/lib/admin";
 import { brand } from "@/lib/config";
 import { getAdminPortalPreview } from "@/lib/data";
@@ -15,16 +18,22 @@ export default async function ClientPortalPreview({ params, searchParams }: { pa
   if (!validReportId(id)) notFound();
   const data = await getAdminPortalPreview(id);
   if (!data) notFound();
-  const showVisits = (await searchParams).tab === "visits";
+  const requestedTab = (await searchParams).tab;
+  const tab: PreviewTab = requestedTab === "visits" || requestedTab === "billing" || requestedTab === "account" || requestedTab === "feedback" ? requestedTab : "overview";
+  const content = tab === "overview" ? <PortalOverview data={data} preview />
+    : tab === "visits" ? <PortalVisits data={data} preview />
+    : tab === "billing" ? <Billing data={data} />
+    : tab === "account" ? <Account data={data} />
+    : <Feedback data={data} preview />;
 
   return <>
-    <div className="demo-bar">Private preview of the client overview · <Link href={`/admin/clients/${id}`}>Back to client admin</Link></div>
+    <div className="demo-bar">Private preview of the client portal · <Link href={`/admin/clients/${id}`}>Back to client admin</Link></div>
     <header className="top"><div className="wrap">
       <Logo />
       <div className="who"><span>{data.client.contactName} · {data.client.name}</span></div>
     </div></header>
-    <Tabs preview={{ href: `/admin/clients/${id}/preview`, visits: showVisits }} />
-    <main className="wrap">{showVisits ? <PortalVisits data={data} preview /> : <PortalOverview data={data} preview />}</main>
+    <Tabs preview={{ href: `/admin/clients/${id}/preview`, tab }} />
+    <main className="wrap">{content}</main>
     <footer className="foot wrap">
       {brand.name}{brand.phone && <> · {brand.phone}</>}{brand.email && <> · {brand.email}</>}
       {" · "}Questions about a visit? Contact us anytime.
