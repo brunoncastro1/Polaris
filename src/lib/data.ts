@@ -4,6 +4,7 @@ import { demoMode, DEMO_COOKIE } from "./config";
 import { demoData } from "./demo-data";
 import { supabaseServer } from "./supabase/server";
 import { supabaseAdmin } from "./supabase/admin";
+import { isAdmin } from "./admin";
 import type { PortalData, Visit } from "./types";
 
 const uniluxClientId = "4d69ff0a-d5ff-4b54-ab5e-385b67730199";
@@ -29,6 +30,19 @@ export async function getPortalData(): Promise<PortalData | null> {
   const c: any = member?.clients;
   if (!c) return { client: { name: user.email ?? "", contactName: user.email ?? "", email: user.email ?? "", phone: "", address: "", plan: "", accessNotes: "", preferences: "", clientSince: null }, visits: [], invoices: [] };
 
+  return loadClientPortal(sb, c, member?.name, user.email);
+}
+
+export async function getAdminPortalPreview(clientId: string): Promise<PortalData | null> {
+  if (!(await isAdmin())) return null;
+  const db = supabaseAdmin();
+  const { data: client, error } = await db.from("clients").select("*").eq("id", clientId).maybeSingle();
+  if (error) throw error;
+  return client ? loadClientPortal(db, client) : null;
+}
+
+async function loadClientPortal(sb: Awaited<ReturnType<typeof supabaseServer>>, c: any, contactName?: string | null, email?: string): Promise<PortalData> {
+
   // Visits and photos are read separately so a problem with photos can never hide the visit list.
   const [{ data: vs, error: ve }, { data: inv, error: ie }] = await Promise.all([
     sb.from("visits").select("*").eq("client_id", c.id).in("status",["scheduled","completed"]).order("starts_at", { ascending: false }).limit(100),
@@ -45,8 +59,7 @@ export async function getPortalData(): Promise<PortalData | null> {
     for (const p of ph ?? []) photosByVisit.set(p.visit_id, [...(photosByVisit.get(p.visit_id) ?? []), p]);
   }
 
-  // Sign photo URLs (private bucket) for one hour. Rows above were already filtered by RLS,
-  // so signing with the server key only exposes photos this client is allowed to see.
+  // Sign photos for visits scoped to the authenticated client or selected by an authenticated admin.
   const paths = [...photosByVisit.values()].flat().map((p) => p.storage_path);
   const signed = new Map<string, string>();
   if (paths.length) {
@@ -70,9 +83,9 @@ export async function getPortalData(): Promise<PortalData | null> {
   }));
 
   return {
-    client: { name: c.name, contactName: member?.name || c.contact_name || c.name, email: user.email ?? c.email ?? "", phone: c.phone ?? "", address: c.address ?? "", plan: c.plan ?? "",
+    client: { name: c.name, contactName: contactName || c.contact_name || c.name, email: email ?? c.email ?? "", phone: c.phone ?? "", address: c.address ?? "", plan: c.plan ?? "",
       accessNotes: c.access_notes ?? "", preferences: c.preferences ?? "", clientSince: c.client_since,
-      cleaningProducts: member?.client_id === uniluxClientId ? uniluxCleaningProducts : undefined },
+      cleaningProducts: c.id === uniluxClientId ? uniluxCleaningProducts : undefined },
     visits,
     invoices: (inv ?? []).map((i: any) => ({ id: i.id, number: i.number ?? "", subject: i.subject ?? "", issuedAt: i.issued_at,
       dueAt: i.due_at, total: Number(i.total), balance: Number(i.balance), status: i.status ?? "", paymentUrl: i.payment_url })),
