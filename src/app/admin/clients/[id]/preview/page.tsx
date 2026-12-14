@@ -4,6 +4,7 @@ import Logo from "@/components/Logo";
 import PortalOverview from "@/components/PortalOverview";
 import PortalVisits from "@/components/PortalVisits";
 import PortalTeam from "@/components/PortalTeam";
+import PortalSafety from "@/components/PortalSafety";
 import Tabs, { type PreviewTab } from "@/components/Tabs";
 import PortalBilling from "@/components/PortalBilling";
 import PortalAccount from "@/components/PortalAccount";
@@ -21,10 +22,11 @@ export default async function ClientPortalPreview({ params, searchParams }: { pa
   const data = await getAdminPortalPreview(id);
   if (!data) notFound();
   const requestedTab = (await searchParams).tab;
-  const tab: PreviewTab = requestedTab === "visits" || requestedTab === "team" || requestedTab === "billing" || requestedTab === "account" || requestedTab === "products" || requestedTab === "feedback" ? requestedTab : "overview";
+  const tab: PreviewTab = requestedTab === "visits" || requestedTab === "team" || requestedTab === "safety" || requestedTab === "billing" || requestedTab === "account" || requestedTab === "products" || requestedTab === "feedback" ? requestedTab : "overview";
   const content = tab === "overview" ? <PortalOverview data={data} preview />
     : tab === "visits" ? <PortalVisits data={data} preview />
     : tab === "team" ? <PortalTeam data={data} />
+    : tab === "safety" ? <PortalSafety />
     : tab === "billing" ? <PortalBilling data={data} />
     : tab === "account" ? <PortalAccount data={data} />
     : tab === "products" ? <PortalProducts data={data} />

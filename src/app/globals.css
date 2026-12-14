@@ -82,6 +82,25 @@ footer.foot { color: var(--muted); font-size: 12.5px; padding-block: 0 32px; }
 .team-note p { margin: 4px 0 0; }
 .empty-team { text-align: center; }
 @media (max-width: 520px) { .team-summary { grid-template-columns: auto 1fr; } .team-toggle { grid-column: 2; } .team-body { padding-left: 20px; } }
+.safety-hero { display: grid; gap: 10px; background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; border: 0; }
+.safety-hero .k { color: var(--sky); }
+.safety-hero h3 { font-size: 23px; max-width: 620px; }
+.safety-hero .sub { color: #c6d5e3; max-width: 720px; }
+.safety-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.safety-actions .btn.ghosty { color: #fff; border-color: #ffffff66; background: #ffffff16; }
+.safety-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.safety-card { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.safety-card h3 { font-size: 16px; }
+.safety-card p { margin: 5px 0 0; line-height: 1.55; }
+.safety-check { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+.safety-reference-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin-top: 14px; }
+.safety-reference { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--fg); }
+.safety-reference:hover { border-color: var(--accent); }
+.safety-reference strong { color: var(--accent); }
+.safety-reference span { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.safety-disclaimer { margin: 14px 0 0; }
+.safety-note { border-left: 3px solid var(--ok); }
+.safety-note p { margin: 4px 0 0; }
 .k { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .v { font-family: var(--display); font-size: 24px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
