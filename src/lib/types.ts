@@ -29,8 +29,20 @@ export type Invoice = {
   paymentUrl: string | null;
 };
 
+export type TeamMember = {
+  id: string;
+  name: string;
+  role: string;
+  initials: string;
+  summary: string;
+  photoUrl?: string | null;
+  badges?: readonly string[];
+  supervisor?: boolean;
+};
+
 export type Client = {
   cleaningProducts?: readonly { name: string; use: string; image: string }[];
+  teamMembers?: readonly TeamMember[];
   weeklyCleaningSince?: string;
   monthlyContractAmount?: number;
   name: string;          // company

@@ -6,11 +6,12 @@ import { supabaseServer } from "./supabase/server";
 import { supabaseAdmin } from "./supabase/admin";
 import { isAdmin } from "./admin";
 import { readClientContract } from "./client-contract";
-import { defaultCleaningProducts } from "./portal-defaults";
+import { defaultCleaningProducts, defaultCleaningTeam } from "./portal-defaults";
 import { uniluxCompletedVisits } from "./unilux-history";
 import type { PortalData, Visit } from "./types";
 
 const uniluxClientId = "4d69ff0a-d5ff-4b54-ab5e-385b67730199";
+const testClientId = "debeafee-8546-43a5-86bc-ce255fa025e5";
 
 /** Returns the signed-in client's data, or null when nobody is signed in. */
 export async function getPortalData(): Promise<PortalData | null> {
@@ -100,6 +101,7 @@ async function loadClientPortal(sb: Awaited<ReturnType<typeof supabaseServer>>, 
     client: { name: c.name, contactName: contactName || c.contact_name || c.name, email: email ?? c.email ?? "", phone: c.phone ?? "", address: c.address ?? "", plan: c.plan ?? "",
       accessNotes: c.access_notes ?? "", preferences: c.preferences ?? "", clientSince: c.client_since,
       cleaningProducts: defaultCleaningProducts,
+      teamMembers: c.id === testClientId ? defaultCleaningTeam : [],
       weeklyCleaningSince: c.id === uniluxClientId ? "2026-12-18" : undefined,
       monthlyContractAmount: contract?.confirmed && typeof contract.amount === "number" && Number.isFinite(contract.amount) ? contract.amount : undefined },
     visits,

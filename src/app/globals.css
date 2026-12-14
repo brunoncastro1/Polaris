@@ -64,6 +64,24 @@ footer.foot { color: var(--muted); font-size: 12.5px; padding-block: 0 32px; }
 .product-card img { width: 88px; height: 118px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 6px; }
 .product-card h3 { font-size: 16px; }
 .product-card p { margin: 6px 0 0; line-height: 1.55; }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 14px; }
+.team-card { padding: 0; overflow: hidden; }
+.team-summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 18px 20px; cursor: pointer; list-style: none; }
+.team-summary::-webkit-details-marker { display: none; }
+.team-avatar { width: 56px; height: 56px; flex: 0 0 56px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); border: 3px solid var(--sky); color: #fff; font-size: 17px; font-weight: 700; letter-spacing: .04em; object-fit: cover; }
+.team-card.supervisor .team-avatar { background: var(--accent); border-color: var(--star); }
+.team-summary h3 { font-size: 16px; }
+.team-role { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
+.team-toggle { color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.team-body { border-top: 1px solid var(--line); padding: 16px 20px 20px 90px; }
+.team-body p { margin: 0; }
+.team-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.team-badge { background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: 4px 9px; font-size: 12px; font-weight: 600; }
+.team-private { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 14px !important; }
+.team-note { border-left: 3px solid var(--accent); }
+.team-note p { margin: 4px 0 0; }
+.empty-team { text-align: center; }
+@media (max-width: 520px) { .team-summary { grid-template-columns: auto 1fr; } .team-toggle { grid-column: 2; } .team-body { padding-left: 20px; } }
 .k { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .v { font-family: var(--display); font-size: 24px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
