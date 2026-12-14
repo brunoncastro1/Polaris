@@ -3,13 +3,13 @@ import {CLIENT_PORTAL_ORIGIN} from "./client-origin";
 import {fmtDate} from "./format";
 
 /**
- * The approved "Your service has been completed" client email (design v3, approved by Bruno on Dec 5, 2026).
+ * The approved "Your service has been completed" client email (design v3, approved by Bruno on Dec 5, 2026; greeting changed to "Dear <Client> Team" on Dec 13, 2026 at his request).
  * Do not change copy, colors or layout without his approval. Only the fields below vary per visit.
  * No crew names, clock-in/out times or other internal data ever appear in this email.
  */
 export type ServiceEmail={
   clientName:string;          // company, shown above the title
-  firstName:string;           // primary contact's first name ("Dear Allison,")
+  firstName:string;           // primary contact's first name (kept for callers; greeting now addresses the client team)
   visitDate:string;           // ISO date or timestamp of the visit
   nextVisit?:string|null;     // ISO timestamp of the next scheduled visit, if any
   button:{label:string;href:string|null}; // href null = disabled demo button (internal tests)
@@ -24,7 +24,7 @@ function parts(v:ServiceEmail){
   const date=fmtDate(v.visitDate,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
   const next=v.nextVisit?fmtDate(v.nextVisit,{weekday:"long",month:"short",day:"numeric"}):null;
   const closing=next?`We look forward to seeing you again on ${next}.`:"We look forward to seeing you again soon.";
-  return {date,closing,first:v.firstName.trim()||"there"};
+  return {date,closing,greeting:`${v.clientName.trim()||"Valued Client"} Team`};
 }
 
 export function serviceEmailSubject(){return "Your service has been completed | Polaris Pro Clean";}
@@ -66,8 +66,8 @@ export function serviceEmailHtml(v:ServiceEmail){
     </div></div>
   </td></tr>
   <tr><td class="pad" style="padding:30px 36px 0;">
-    <p style="${BODY}">Dear ${esc(p.first)},</p>
-    <p style="${BODY}">Thank you for trusting Polaris Pro Clean with your space. Your service is complete, and our team took great care to leave everything clean, fresh and ready for you and your team.</p>
+    <p style="${BODY}">Dear ${esc(p.greeting)},</p>
+    <p style="${BODY}">Thank you for trusting Polaris Pro Clean with your space. Your service is complete, and our team took great care to leave everything clean, fresh and ready for you.</p>
     <p style="${BODY}margin-bottom:0;">We truly appreciate the opportunity to serve you. Your trust means a lot to us, and we are committed to earning it on every visit. ${esc(p.closing)}</p>
   </td></tr>
   <tr><td class="pad" style="padding:24px 36px 0;">
@@ -100,9 +100,9 @@ export function serviceEmailText(v:ServiceEmail){
   return `Your service has been completed
 ${v.clientName} · ${p.date}
 
-Dear ${p.first},
+Dear ${p.greeting},
 
-Thank you for trusting Polaris Pro Clean with your space. Your service is complete, and our team took great care to leave everything clean, fresh and ready for you and your team.
+Thank you for trusting Polaris Pro Clean with your space. Your service is complete, and our team took great care to leave everything clean, fresh and ready for you.
 
 We truly appreciate the opportunity to serve you. Your trust means a lot to us, and we are committed to earning it on every visit. ${p.closing}
 
