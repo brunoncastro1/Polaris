@@ -7,6 +7,7 @@ const tabs = [
   { href: "/portal/visits", label: "Visits & photos", key: "visits" },
   { href: "/portal/billing", label: "Billing", key: "billing" },
   { href: "/portal/account", label: "My info", key: "account" },
+  { href: "/portal/products", label: "Products used", key: "products" },
   { href: "/portal/feedback", label: "Share feedback", key: "feedback" },
 ] as const;
 
