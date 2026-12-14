@@ -4,9 +4,9 @@ import Logo from "@/components/Logo";
 import PortalOverview from "@/components/PortalOverview";
 import PortalVisits from "@/components/PortalVisits";
 import Tabs, { type PreviewTab } from "@/components/Tabs";
-import Billing from "@/app/portal/billing/page";
-import Account from "@/app/portal/account/page";
-import Feedback from "@/app/portal/feedback/page";
+import PortalBilling from "@/components/PortalBilling";
+import PortalAccount from "@/components/PortalAccount";
+import PortalFeedback from "@/components/PortalFeedback";
 import { isAdmin } from "@/lib/admin";
 import { brand } from "@/lib/config";
 import { getAdminPortalPreview } from "@/lib/data";
@@ -22,9 +22,9 @@ export default async function ClientPortalPreview({ params, searchParams }: { pa
   const tab: PreviewTab = requestedTab === "visits" || requestedTab === "billing" || requestedTab === "account" || requestedTab === "feedback" ? requestedTab : "overview";
   const content = tab === "overview" ? <PortalOverview data={data} preview />
     : tab === "visits" ? <PortalVisits data={data} preview />
-    : tab === "billing" ? <Billing data={data} />
-    : tab === "account" ? <Account data={data} />
-    : <Feedback data={data} preview />;
+    : tab === "billing" ? <PortalBilling data={data} />
+    : tab === "account" ? <PortalAccount data={data} />
+    : <PortalFeedback data={data} preview />;
 
   return <>
     <div className="demo-bar">Private preview of the client portal · <Link href={`/admin/clients/${id}`}>Back to client admin</Link></div>
