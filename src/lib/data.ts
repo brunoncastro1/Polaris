@@ -5,15 +5,16 @@ import { demoData } from "./demo-data";
 import { supabaseServer } from "./supabase/server";
 import { supabaseAdmin } from "./supabase/admin";
 import { isAdmin } from "./admin";
+import { readClientContract } from "./client-contract";
 import type { PortalData, Visit } from "./types";
 
 const uniluxClientId = "4d69ff0a-d5ff-4b54-ab5e-385b67730199";
 const uniluxCleaningProducts = [
-  { name: "Ecolab No Rinse Neutral Floor Concentrate Cleaner", use: "Routine cleaning of compatible hard floors." },
-  { name: "Ecolab Heavy-Duty Citrus Degreaser", use: "Targeted cleaning of heavier soil on compatible surfaces." },
-  { name: "Simple Green Pro 3 Plus Antibacterial Cleaner and Disinfectant", use: "Cleaning and disinfection of compatible surfaces and touchpoints." },
-  { name: "Simple Green Clean Building Glass Cleaner Concentrate", use: "Cleaning glass and mirrors." },
-  { name: "Weiman Stainless Steel Cleaner and Polish Spray", use: "Cleaning and polishing compatible stainless-steel finishes." },
+  { name: "Ecolab No Rinse Neutral Floor Concentrate Cleaner", use: "Routine cleaning of compatible hard floors.", image: "ecolab-neutral-floor" },
+  { name: "Ecolab Heavy-Duty Citrus Degreaser", use: "Targeted cleaning of heavier soil on compatible surfaces.", image: "ecolab-citrus-degreaser" },
+  { name: "Simple Green Pro 3 Plus Antibacterial Cleaner and Disinfectant", use: "Cleaning and disinfection of compatible surfaces and touchpoints.", image: "simple-green-pro-3" },
+  { name: "Simple Green Clean Building Glass Cleaner Concentrate", use: "Cleaning glass and mirrors.", image: "simple-green-glass" },
+  { name: "Weiman Stainless Steel Cleaner and Polish Spray", use: "Cleaning and polishing compatible stainless-steel finishes.", image: "weiman-stainless" },
 ] as const;
 
 /** Returns the signed-in client's data, or null when nobody is signed in. */
@@ -44,9 +45,10 @@ export async function getAdminPortalPreview(clientId: string): Promise<PortalDat
 async function loadClientPortal(sb: Awaited<ReturnType<typeof supabaseServer>>, c: any, contactName?: string | null, email?: string): Promise<PortalData> {
 
   // Visits and photos are read separately so a problem with photos can never hide the visit list.
-  const [{ data: vs, error: ve }, { data: inv, error: ie }] = await Promise.all([
+  const [{ data: vs, error: ve }, { data: inv, error: ie }, contract] = await Promise.all([
     sb.from("visits").select("*").eq("client_id", c.id).in("status",["scheduled","completed"]).order("starts_at", { ascending: false }).limit(100),
     sb.from("invoices").select("*").eq("client_id", c.id).order("issued_at", { ascending: false }).limit(100),
+    c.id === uniluxClientId ? readClientContract(c.id) : null,
   ]);
   if (ve) console.error("portal: visits query failed", ve);
   if (ie) console.error("portal: invoices query failed", ie);
@@ -85,7 +87,9 @@ async function loadClientPortal(sb: Awaited<ReturnType<typeof supabaseServer>>, 
   return {
     client: { name: c.name, contactName: contactName || c.contact_name || c.name, email: email ?? c.email ?? "", phone: c.phone ?? "", address: c.address ?? "", plan: c.plan ?? "",
       accessNotes: c.access_notes ?? "", preferences: c.preferences ?? "", clientSince: c.client_since,
-      cleaningProducts: c.id === uniluxClientId ? uniluxCleaningProducts : undefined },
+      cleaningProducts: c.id === uniluxClientId ? uniluxCleaningProducts : undefined,
+      weeklyCleaningSince: c.id === uniluxClientId ? "2026-12-18" : undefined,
+      monthlyContractAmount: contract?.confirmed && typeof contract.amount === "number" && Number.isFinite(contract.amount) ? contract.amount : undefined },
     visits,
     invoices: (inv ?? []).map((i: any) => ({ id: i.id, number: i.number ?? "", subject: i.subject ?? "", issuedAt: i.issued_at,
       dueAt: i.due_at, total: Number(i.total), balance: Number(i.balance), status: i.status ?? "", paymentUrl: i.payment_url })),

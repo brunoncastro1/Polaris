@@ -4,7 +4,7 @@ import { fmtDate, money } from "@/lib/format";
 const label = (s: string) => ({ paid: "Paid", awaiting_payment: "Awaiting payment", past_due: "Past due", bad_debt: "Past due" } as Record<string, string>)[s] ?? (s ? s.replace(/_/g, " ") : "—");
 
 export default async function Billing() {
-  const { invoices } = (await getPortalData())!;
+  const { client, invoices } = (await getPortalData())!;
   const due = invoices.reduce((a, i) => a + i.balance, 0);
   const year = new Date().getFullYear();
   const paidYear = invoices.filter((i) => i.issuedAt.startsWith(String(year))).reduce((a, i) => a + (i.total - i.balance), 0);
@@ -12,6 +12,9 @@ export default async function Billing() {
   return (
     <>
       <div className="sec-h"><h2>Billing</h2></div>
+      {client.monthlyContractAmount !== undefined && (
+        <div className="panel"><div className="k">Monthly service agreement</div><div className="v">{money(client.monthlyContractAmount)}</div></div>
+      )}
       <div className="grid3">
         <div className="panel"><div className="k">Balance due</div><div className="v">{money(due)}</div></div>
         <div className="panel"><div className="k">Paid in {year}</div><div className="v">{money(paidYear)}</div></div>

@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { PortalData } from "@/lib/types";
 import { fmtDate, fmtTime, duration, money } from "@/lib/format";
 import BeforeAfter from "@/components/BeforeAfter";
+import { upcomingVisits } from "@/lib/visit-schedule";
 
 export default function PortalOverview({ data, preview = false }: { data: PortalData; preview?: boolean }) {
   const { client, visits, invoices } = data;
   const now = Date.now();
-  const next = visits.filter((v) => v.status === "scheduled" && +new Date(v.startsAt) > now).sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))[0];
+  const [next] = upcomingVisits(visits, client.weeklyCleaningSince, new Date(now));
   const last = visits.find((v) => v.status === "completed");
   const sites = [...new Set(visits.map((v) => v.site).filter(Boolean))] as string[];
   const due = invoices.reduce((a, i) => a + i.balance, 0);
@@ -18,28 +19,15 @@ export default function PortalOverview({ data, preview = false }: { data: Portal
         <p className="sub">{client.name}{sites.length > 1 ? ` · ${sites.length} buildings` : client.address ? ` · ${client.address}` : ""}</p></div>
       <div className="grid3">
         <div className="panel"><div className="k">Next visit</div>
-          {next ? <><div className="v">{fmtDate(next.startsAt)}</div><div className="sub">{[fmtTime(next.startsAt), next.site].filter(Boolean).join(" · ")}</div></>
+          {next ? <><div className="v">{fmtDate(next.visit?.startsAt ?? next.date)}</div><div className="sub">{next.visit ? [fmtTime(next.visit.startsAt), next.visit.site].filter(Boolean).join(" · ") : "Weekly Friday cleaning"}</div></>
                 : <><div className="v">Not scheduled</div><div className="sub">We&apos;ll post it here once it&apos;s booked.</div></>}
         </div>
         <div className="panel"><div className="k">Balance due</div><div className="v">{money(due)}</div>
-          <div className="sub">{due > 0 ? <span className="pill warn">{firstDue ? `Due ${fmtDate(firstDue.dueAt!, { month: "short", day: "numeric" })}` : "Open"}</span> : <span className="pill ok">All paid</span>}</div></div>
+          <div className="sub">{due > 0 ? <span className="pill warn">{firstDue ? `Due ${fmtDate(firstDue.dueAt!, { month: "short", day: "numeric" })}` : "Open"}</span> : <span className="pill ok">{invoices.length ? "All paid" : "No open invoices"}</span>}</div></div>
         <div className="panel"><div className="k">Your plan</div><div className="v" style={{ fontSize: 19 }}>{client.plan || "Commercial cleaning"}</div>
+          {client.monthlyContractAmount !== undefined && <div className="sub">{money(client.monthlyContractAmount)} per month · Includes monthly warehouse floor cleaning</div>}
           {client.clientSince && <div className="sub">Client since {fmtDate(client.clientSince, { month: "long", year: "numeric" })}</div>}</div>
       </div>
-      {client.cleaningProducts && client.cleaningProducts.length > 0 && (
-        <section className="panel" aria-labelledby="cleaning-products">
-          <div className="sec-h"><h2 id="cleaning-products">Cleaning products</h2></div>
-          <p className="sub">Standard Polaris Pro Clean products for your location.</p>
-          <dl>
-            {client.cleaningProducts.map(({ name, use }) => (
-              <div key={name} style={{ marginBlock: 12 }}>
-                <dt><strong>{name}</strong></dt>
-                <dd style={{ marginInlineStart: 0 }}>{use}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
       {last ? (
         <div className="panel" style={{ display: "grid", gap: 14 }}>
           <div className="sec-h"><h2>Last visit · {fmtDate(last.startsAt)}{last.site && <span className="sub" style={{ fontWeight: 400 }}> · {last.site}</span>}</h2>{!preview && <Link href={`/portal/visits/${last.id}`} style={{ fontWeight: 600 }}>Open visit →</Link>}</div>
